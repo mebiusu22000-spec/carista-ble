@@ -2169,5 +2169,923 @@ function boot(){
 boot();
 
 </script>
+ <script>
+"use strict";
+
+/* =========================================
+   CARISTA OBD2 Monitor Ver.0.10
+   PID Library Extension
+========================================= */
+
+const V10_KEY = "carista_supported_pid_v010";
+
+const PID_LIBRARY = [
+
+/* エンジン */
+
+["0104","エンジン負荷率","エンジン",
+ "%","A*100/255",1,0,100,1500],
+
+["0105","冷却水温度","エンジン",
+ "℃","A-40",0,-40,130,5000],
+
+["010C","エンジン回転数","エンジン",
+ "rpm","(A*256+B)/4",0,0,6000,500],
+
+["010E","点火時期","エンジン",
+ "°","A/2-64",1,-64,64,2000],
+
+["010F","吸気温度","エンジン",
+ "℃","A-40",0,-40,100,5000],
+
+["0110","吸入空気流量","エンジン",
+ "g/s","(A*256+B)/100",2,0,400,1500],
+
+["0111","スロットル開度","エンジン",
+ "%","A*100/255",1,0,100,1000],
+
+["011F","エンジン始動後経過時間","エンジン",
+ "秒","A*256+B",0,0,65535,5000],
+
+["0143","絶対エンジン負荷率","エンジン",
+ "%","(A*256+B)*100/255",1,0,200,2000],
+
+["0145","相対スロットル開度","エンジン",
+ "%","A*100/255",1,0,100,1000],
+
+["015C","エンジンオイル温度","エンジン",
+ "℃","A-40",0,-40,150,5000],
+
+["015E","エンジン燃料消費量","エンジン",
+ "L/h","(A*256+B)/20",2,0,100,2000],
+
+["0163","エンジン基準トルク","エンジン",
+ "Nm","A*256+B",0,0,1000,10000],
+
+/* 走行 */
+
+["010D","車速","走行",
+ "km/h","A",0,0,180,500],
+
+["0121","警告灯点灯後走行距離","走行",
+ "km","A*256+B",0,0,65535,10000],
+
+["0131","故障コード消去後走行距離","走行",
+ "km","A*256+B",0,0,65535,10000],
+
+["0149","アクセルペダル位置D","走行",
+ "%","A*100/255",1,0,100,1000],
+
+["014A","アクセルペダル位置E","走行",
+ "%","A*100/255",1,0,100,1000],
+
+["014B","アクセルペダル位置F","走行",
+ "%","A*100/255",1,0,100,1000],
+
+["015A","相対アクセルペダル位置","走行",
+ "%","A*100/255",1,0,100,1000],
+
+/* 燃料 */
+
+["0106","短期燃料補正 Bank1","燃料",
+ "%","(A-128)*100/128",1,-100,100,3000],
+
+["0107","長期燃料補正 Bank1","燃料",
+ "%","(A-128)*100/128",1,-100,100,3000],
+
+["0108","短期燃料補正 Bank2","燃料",
+ "%","(A-128)*100/128",1,-100,100,3000],
+
+["0109","長期燃料補正 Bank2","燃料",
+ "%","(A-128)*100/128",1,-100,100,3000],
+
+["010A","燃料圧力","燃料",
+ "kPa","A*3",0,0,765,3000],
+
+["0122","燃料レール相対圧力","燃料",
+ "kPa","(A*256+B)*0.079",1,0,5200,3000],
+
+["0123","燃料レール圧力","燃料",
+ "kPa","(A*256+B)*10",0,0,655350,3000],
+
+["012F","燃料残量","燃料",
+ "%","A*100/255",1,0,100,10000],
+
+["0144","指令当量比","燃料",
+ "","(A*256+B)/32768",3,0,2,3000],
+
+["0159","燃料レール絶対圧力","燃料",
+ "kPa","(A*256+B)*10",0,0,655350,3000],
+
+/* 温度・圧力 */
+
+["010B","吸気マニホールド絶対圧力","温度・圧力",
+ "kPa","A",0,0,255,2000],
+
+["0133","大気圧","温度・圧力",
+ "kPa","A",0,0,120,10000],
+
+["013C","触媒温度 B1S1","温度・圧力",
+ "℃","(A*256+B)/10-40",1,-40,1200,5000],
+
+["013D","触媒温度 B2S1","温度・圧力",
+ "℃","(A*256+B)/10-40",1,-40,1200,5000],
+
+["013E","触媒温度 B1S2","温度・圧力",
+ "℃","(A*256+B)/10-40",1,-40,1200,5000],
+
+["013F","触媒温度 B2S2","温度・圧力",
+ "℃","(A*256+B)/10-40",1,-40,1200,5000],
+
+["0146","外気温度","温度・圧力",
+ "℃","A-40",0,-40,60,10000],
+
+/* 電源 */
+
+["ATRV","アダプター電圧","電源",
+ "V","",1,8,16,5000],
+
+["0142","ECU電源電圧","電源",
+ "V","(A*256+B)/1000",2,8,16,3000],
+
+/* トルク */
+
+["0161","ドライバー要求トルク率","トルク",
+ "%","A-125",0,-125,130,1500],
+
+["0162","実エンジントルク率","トルク",
+ "%","A-125",0,-125,130,1500]
+
+].map(p=>({
+  command:p[0],
+  name:p[1],
+  category:p[2],
+  unit:p[3],
+  formula:p[4],
+  decimals:p[5],
+  min:p[6],
+  max:p[7],
+  interval:p[8]
+}));
+
+/* =========================================
+   対応PID管理
+========================================= */
+
+let supportedV10 = new Set(["ATRV"]);
+let checkedV10 = new Set();
+let testedV10 = new Set();
+
+let lastScanV10 = "";
+
+function loadSupportV10(){
+
+  try{
+
+    const saved = JSON.parse(
+      localStorage.getItem(V10_KEY) || "{}"
+    );
+
+    supportedV10 = new Set([
+      "ATRV",
+      ...(saved.supported || [])
+    ]);
+
+    checkedV10 = new Set(saved.checked || []);
+
+    testedV10 = new Set(saved.tested || []);
+
+    lastScanV10 = saved.date || "";
+
+  }catch(error){
+
+    log("PID CACHE ERROR: "+error.message);
+  }
+}
+
+function saveSupportV10(){
+
+  try{
+
+    localStorage.setItem(V10_KEY,JSON.stringify({
+      supported:[...supportedV10],
+      checked:[...checkedV10],
+      tested:[...testedV10],
+      date:lastScanV10
+    }));
+
+  }catch(error){
+
+    log("PID CACHE SAVE ERROR: "+error.message);
+  }
+}
+
+function supportStatusV10(command){
+
+  if(testedV10.has(command)){
+    return "実測確認済";
+  }
+
+  if(supportedV10.has(command)){
+    return "対応";
+  }
+
+  if(checkedV10.has(command)){
+    return "非対応";
+  }
+
+  return "未確認";
+}
+
+function isSupportedV10(command){
+
+  return supportedV10.has(command) ||
+    testedV10.has(command);
+}
+
+function isAddedV10(command){
+
+  return definitions.some(
+    d=>normalizeCommand(d.command)===command
+  );
+}
+
+/* =========================================
+   UI追加
+========================================= */
+
+const libraryV10 = document.createElement("section");
+
+libraryV10.className = "panel";
+
+libraryV10.innerHTML = `
+<h2>車両情報ライブラリ</h2>
+
+<p class="muted">
+車両から取得可能な情報を検索し、
+メーターに追加します。
+</p>
+
+<div class="row">
+  <button id="v10Scan"
+    class="primary">
+    車両対応PID自動検索
+  </button>
+
+  <button id="v10Clear">
+    検索結果クリア
+  </button>
+</div>
+
+<p id="v10ScanStatus" class="muted">
+未検索
+</p>
+
+<div class="grid">
+
+<label>カテゴリー
+<select id="v10Category">
+<option value="all">すべて</option>
+<option>エンジン</option>
+<option>走行</option>
+<option>燃料</option>
+<option>温度・圧力</option>
+<option>電源</option>
+<option>トルク</option>
+</select>
+</label>
+
+<label>対応状況
+<select id="v10Filter">
+<option value="supported">対応情報のみ</option>
+<option value="all">すべての候補</option>
+<option value="unknown">未確認のみ</option>
+</select>
+</label>
+
+</div>
+
+<br>
+
+<label>追加する車両情報
+<select id="v10Select"></select>
+</label>
+
+<p id="v10Info" class="muted">
+情報を選択してください
+</p>
+
+<div class="row">
+  <button id="v10Test">取得テスト</button>
+
+  <button id="v10Add" class="success">
+    メーターに追加
+  </button>
+</div>
+
+<pre id="v10Result">通信結果</pre>
+
+<details>
+  <summary>取得可能情報の一覧</summary>
+  <div id="v10List"></div>
+</details>
+`;
+
+$("dashboard").before(libraryV10);
+
+/* =========================================
+   ライブラリ表示
+========================================= */
+
+function renderLibraryV10(){
+
+  const category = $("v10Category").value;
+  const filter = $("v10Filter").value;
+
+  const old = $("v10Select").value;
+
+  let items = PID_LIBRARY.filter(p=>{
+
+    if(category!=="all" &&
+       p.category!==category)return false;
+
+    if(filter==="supported"){
+      return isSupportedV10(p.command);
+    }
+
+    if(filter==="unknown"){
+      return supportStatusV10(p.command)
+        ==="未確認";
+    }
+
+    return true;
+  });
+
+  $("v10Select").innerHTML = "";
+
+  for(const p of items){
+
+    const option = document.createElement("option");
+
+    option.value = p.command;
+
+    const status = supportStatusV10(p.command);
+
+    option.textContent =
+      `${p.name} (${p.unit || "比率"})`+
+      ` [${status}]`+
+      (isAddedV10(p.command)?" ✓追加済":"");
+
+    $("v10Select").append(option);
+  }
+
+  if(items.some(p=>p.command===old)){
+    $("v10Select").value = old;
+  }
+
+  const supportedCount =
+    PID_LIBRARY.filter(
+      p=>isSupportedV10(p.command)
+    ).length;
+
+  const addedCount =
+    PID_LIBRARY.filter(
+      p=>isAddedV10(p.command)
+    ).length;
+
+  $("v10ScanStatus").textContent =
+    `ライブラリ: ${PID_LIBRARY.length}項目 / `+
+    `対応確認: ${supportedCount}項目 / `+
+    `追加済: ${addedCount}項目`+
+    (lastScanV10?" / 検索: "+lastScanV10:"");
+
+  $("v10List").innerHTML =
+    items.map(p=>{
+
+      const status = supportStatusV10(p.command);
+
+      const color = isSupportedV10(p.command)
+        ? "#22c55e"
+        : status==="非対応"
+          ? "#ef4444"
+          : "#93a4ba";
+
+      return `
+      <div class="pid-row">
+        <div>${escapeHTML(p.name)}</div>
+        <small>
+          ${p.command} /
+          ${escapeHTML(p.category)} /
+          ${escapeHTML(p.unit)}
+        </small>
+        <div style="color:${color};font-size:12px">
+          ${status}
+          ${isAddedV10(p.command)?" / 追加済":""}
+        </div>
+      </div>`;
+    }).join("") || "該当項目なし";
+
+  renderInfoV10();
+}
+
+function selectedV10(){
+
+  return PID_LIBRARY.find(
+    p=>p.command===$("v10Select").value
+  );
+}
+
+function renderInfoV10(){
+
+  const p = selectedV10();
+
+  if(!p){
+
+    $("v10Info").textContent =
+      "該当項目がありません";
+
+    $("v10Add").disabled = true;
+    $("v10Test").disabled = true;
+
+    return;
+  }
+
+  $("v10Info").textContent =
+    `PID: ${p.command} / `+
+    `${supportStatusV10(p.command)} / `+
+    `単位: ${p.unit || "比率"} / `+
+    `表示範囲: ${p.min}～${p.max}`;
+
+  $("v10Add").disabled =
+    isAddedV10(p.command) ||
+    !isSupportedV10(p.command) ||
+    running || busy || !!monitorTask;
+
+  $("v10Test").disabled =
+    !connected() ||
+    !initialized ||
+    running || busy || !!monitorTask;
+}
+
+/* =========================================
+   複数ECU対応ビットマップ解析
+========================================= */
+
+function getSupportBytesV10(command,response){
+
+  const prefix = "41"+command.slice(2);
+
+  const matches = [];
+
+  const lines = response
+    .toUpperCase()
+    .split(/[\r\n]+/);
+
+  for(const raw of lines){
+
+    const line = raw.replace(/\s/g,"");
+
+    if(!line.startsWith(prefix))continue;
+
+    const payload = line.slice(prefix.length);
+
+    if(!/^[0-9A-F]{8}$/.test(payload)){
+      continue;
+    }
+
+    matches.push(
+      payload.match(/.{2}/g)
+        .map(v=>parseInt(v,16))
+    );
+  }
+
+  if(matches.length===0){
+
+    throw new Error("対応PID応答なし");
+  }
+
+  const combined = [0,0,0,0];
+
+  for(const bytes of matches){
+
+    for(let i=0;i<4;i++){
+
+      combined[i] |= bytes[i];
+    }
+  }
+
+  return combined;
+}
+
+/* =========================================
+   車両対応PID自動検索
+========================================= */
+
+async function scanVehicleV10(){
+
+  if(!connected() || !initialized){
+
+    alert("Bluetooth接続と初期化を行ってください");
+
+    return;
+  }
+
+  if(running || busy || monitorTask){
+
+    alert("計測停止後に実行してください");
+
+    return;
+  }
+
+  busy = true;
+  updateButtons();
+
+  const found = new Set(["ATRV"]);
+  const checked = new Set();
+
+  let completed = false;
+
+  $("v10Scan").disabled = true;
+
+  try{
+
+    for(let base=0;base<=0xE0;base+=0x20){
+
+      const command =
+        "01"+base.toString(16)
+        .padStart(2,"0").toUpperCase();
+
+      $("v10Result").textContent =
+        "検索中: "+command;
+
+      const response = await issue(command,8000);
+
+      const bytes =
+        getSupportBytesV10(command,response);
+
+      for(let i=0;i<32;i++){
+
+        const pid = base+i+1;
+
+        if(pid>255)break;
+
+        const code =
+          "01"+pid.toString(16)
+          .padStart(2,"0").toUpperCase();
+
+        checked.add(code);
+
+        const flag =
+          bytes[Math.floor(i/8)] &
+          (0x80>>(i%8));
+
+        if(flag){
+
+          found.add(code);
+        }
+      }
+
+      if(!(bytes[3]&1)){
+
+        completed = true;
+        break;
+      }
+
+      await sleep(150);
+    }
+
+    if(!completed){
+      completed = true;
+    }
+
+    supportedV10 = found;
+    checkedV10 = checked;
+
+    lastScanV10 =
+      new Date().toLocaleString("ja-JP");
+
+    saveSupportV10();
+
+    const known = PID_LIBRARY.filter(
+      p=>isSupportedV10(p.command)
+    );
+
+    const unknownCodes = [...supportedV10].filter(
+      code=>!PID_LIBRARY.some(
+        p=>p.command===code
+      )
+    );
+
+    $("v10Result").textContent =
+      "車両対応PID検索完了\n\n"+
+      known.map(
+        p=>`${p.command} : ${p.name}`
+      ).join("\n")+
+      "\n\nライブラリ未登録PID:\n"+
+      unknownCodes.join(", ");
+
+    log("V0.10 PID SCAN COMPLETE");
+
+  }catch(error){
+
+    $("v10Result").textContent =
+      "検索中断: "+error.message+
+      "\n今回取得したPID:\n"+
+      [...found].join(", ")+
+      "\n以前の検索結果は維持しました";
+
+    log("V0.10 SCAN ERROR: "+error.message);
+
+  }finally{
+
+    busy = false;
+
+    $("v10Scan").disabled = false;
+
+    updateButtons();
+    renderLibraryV10();
+  }
+}
+
+/* =========================================
+   選択PIDの実測テスト
+========================================= */
+
+async function testLibraryV10(){
+
+  const p = selectedV10();
+
+  if(!p)return;
+
+  if(!connected() ||
+     !initialized ||
+     running || busy || monitorTask){
+
+    alert("接続・初期化後、計測を停止してください");
+
+    return;
+  }
+
+  busy = true;
+
+  updateButtons();
+  renderInfoV10();
+
+  try{
+
+    const response =
+      await queryPid(p);
+
+    const value =
+      parsePid(p,response);
+
+    testedV10.add(p.command);
+    supportedV10.add(p.command);
+
+    saveSupportV10();
+
+    $("v10Result").textContent =
+      `${p.name}\n`+
+      `PID: ${p.command}\n`+
+      `応答: ${response}\n`+
+      `実測値: ${value.toFixed(p.decimals)} ${p.unit}\n`+
+      "取得成功";
+
+    log("V0.10 TEST OK: "+p.command);
+
+  }catch(error){
+
+    $("v10Result").textContent =
+      "取得失敗: "+error.message+
+      "\n一時的な応答停止の可能性があります。";
+
+    log("V0.10 TEST ERROR: "+error.message);
+
+  }finally{
+
+    busy = false;
+
+    updateButtons();
+    renderLibraryV10();
+  }
+}
+
+/* =========================================
+   メーター追加
+========================================= */
+
+function addLibraryV10(){
+
+  const p = selectedV10();
+
+  if(!p)return;
+
+  if(running || busy || monitorTask){
+
+    alert("計測停止後に追加してください");
+
+    return;
+  }
+
+  if(isAddedV10(p.command)){
+
+    alert("追加済みのメーターです");
+
+    return;
+  }
+
+  if(!isSupportedV10(p.command)){
+
+    alert("先に対応確認または取得テストを行ってください");
+
+    return;
+  }
+
+  try{
+
+    const d = validatePid({
+      ...p,
+      id:"library_"+p.command.toLowerCase(),
+      enabled:true
+    });
+
+    definitions.push(d);
+
+    meterSettings[d.id] = defaultMeter(d);
+
+    saveSettings();
+
+    refreshMeterOptions();
+
+    renderPidList();
+
+    render();
+
+    renderLibraryV10();
+
+    $("v10Result").textContent =
+      p.name+" をメーターに追加しました";
+
+    log("V0.10 ADD: "+p.command);
+
+  }catch(error){
+
+    alert(error.message);
+  }
+}
+
+/* =========================================
+   通信状態による表示改善
+========================================= */
+
+const v10Style = document.createElement("style");
+
+v10Style.textContent = `
+.meter.v10-offline .meter-value{
+  opacity:0.35;
+  color:#94a3b8!important;
+}
+.meter.v10-offline .meter-note{
+  color:#f59e0b;
+}
+`;
+
+document.head.append(v10Style);
+
+function updateLiveV10(){
+
+  const active = definitions.filter(
+    d=>d.enabled
+  );
+
+  const cards =
+    $("dashboard").querySelectorAll(".meter");
+
+  cards.forEach((card,index)=>{
+
+    const d = active[index];
+
+    if(!d)return;
+
+    const item = data[d.id];
+
+    const offline =
+      !connected() ||
+      !running ||
+      !item ||
+      !item.time ||
+      !!item.error ||
+      Date.now()-item.time >
+        Math.max(8000,d.interval*4);
+
+    card.classList.toggle(
+      "v10-offline",offline
+    );
+
+    const note =
+      card.querySelector(".meter-note");
+
+    if(note && offline){
+
+      if(!connected()){
+        note.textContent = "Bluetooth未接続";
+
+      }else if(!running){
+        note.textContent = "計測停止";
+
+      }else if(item && item.error){
+        note.textContent = "ECU応答待ち";
+      }
+    }
+  });
+
+  renderInfoV10();
+}
+
+/* =========================================
+   イベント登録
+========================================= */
+
+$("v10Category").addEventListener(
+  "change",renderLibraryV10
+);
+
+$("v10Filter").addEventListener(
+  "change",renderLibraryV10
+);
+
+$("v10Select").addEventListener(
+  "change",renderInfoV10
+);
+
+$("v10Scan").addEventListener(
+  "click",scanVehicleV10
+);
+
+$("v10Test").addEventListener(
+  "click",testLibraryV10
+);
+
+$("v10Add").addEventListener(
+  "click",addLibraryV10
+);
+
+$("v10Clear").addEventListener(
+  "click",()=>{
+
+    if(busy || running || monitorTask)return;
+
+    if(!confirm("対応PID検索結果を消去しますか？")){
+      return;
+    }
+
+    supportedV10 = new Set(["ATRV"]);
+    checkedV10 = new Set();
+    testedV10 = new Set();
+    lastScanV10 = "";
+
+    saveSupportV10();
+    renderLibraryV10();
+  }
+);
+
+$("pidList").addEventListener(
+  "click",()=>setTimeout(renderLibraryV10,0)
+);
+
+$("savePid").addEventListener(
+  "click",()=>setTimeout(renderLibraryV10,0)
+);
+
+$("resetSettings").addEventListener(
+  "click",()=>setTimeout(renderLibraryV10,0)
+);
+
+$("settingsFile").addEventListener(
+  "change",()=>setTimeout(renderLibraryV10,500)
+);
+
+/* =========================================
+   Ver.0.10 起動
+========================================= */
+
+document.title = "CARISTA OBD2 Monitor Ver.0.10";
+
+document.querySelector("h1 + small").textContent =
+  "Ver.0.10 / BLE / PID Library / Read Only";
+
+loadSupportV10();
+
+renderLibraryV10();
+
+setInterval(updateLiveV10,300);
+
+log("CARISTA OBD2 Monitor Ver.0.10");
+
+log("PID Library: "+PID_LIBRARY.length+" items");
+
+log("Vehicle PID Discovery Ready");
+
+</script>
 </body>
 </html>
