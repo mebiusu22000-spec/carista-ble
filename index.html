@@ -4,329 +4,990 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<title>CARISTA OBD2 Dashboard Ver.0.3</title>
+<title>CARISTA OBD2 Dashboard Ver.0.4</title>
+
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#172334;--line:#34475d;--text:#edf5ff;--muted:#9fb2c7;--blue:#67d9f5;--green:#4ade80;--red:#fb7185;--yellow:#facc15}
-*{box-sizing:border-box}
-body{margin:0;padding:12px;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1050px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-h1{font-size:23px;margin:5px 0}
-h2{font-size:16px;margin:0 0 12px}
-small,.hint{font-size:12px;color:var(--muted);line-height:1.6}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:13px}
-.badge{border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:12px;color:var(--yellow)}
-.buttons{display:flex;gap:8px;flex-wrap:wrap}
-button,select,input{background:#28415b;color:white;border:1px solid #58718b;border-radius:8px;padding:10px;font:inherit;font-size:13px;min-height:42px}
-button{cursor:pointer}
-button.primary{background:#116747}
-button.danger{background:#843039}
-button:disabled{opacity:.4;cursor:not-allowed}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
-.metric{background:#0e1a2a;border:1px solid var(--line);border-radius:10px;padding:13px;text-align:center}
-.metric .label{font-size:12px;color:var(--muted)}
-.metric strong{display:block;font-size:clamp(25px,5vw,37px);color:var(--blue);margin:8px 0}
-.metric .unit{font-size:12px;color:var(--muted)}
-.metric .stats{border-top:1px solid var(--line);margin-top:11px;padding-top:8px;font-size:10px;color:var(--muted)}
-.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0;font-size:13px}
-.row:last-child{border:0}
-.value{color:var(--blue)}
-label{font-size:12px;color:var(--muted)}
-canvas{width:100%;height:190px;background:#0d1928;border-radius:8px;display:block;margin-top:10px}
-pre{height:220px;overflow:auto;background:#080e18;border:1px solid var(--line);border-radius:8px;padding:12px;color:#a7e4f4;font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-footer{padding:18px 2px}
+:root {
+  color-scheme: dark;
+  --bg:#0b1220;
+  --panel:#172334;
+  --line:#34475d;
+  --text:#edf5ff;
+  --muted:#9fb2c7;
+  --blue:#67d9f5;
+  --green:#4ade80;
+  --red:#fb7185;
+  --yellow:#facc15;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  padding:12px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+main { max-width:1050px;margin:auto; }
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+h1 { font-size:23px;margin:5px 0; }
+h2 { font-size:16px;margin:0 0 12px; }
+small,.hint {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.7;
+}
+.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px;
+  margin-top:13px;
+}
+.badge {
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:7px 12px;
+  color:var(--yellow);
+  font-size:12px;
+}
+.buttons { display:flex;gap:8px;flex-wrap:wrap; }
+button,select {
+  background:#28415b;
+  color:white;
+  border:1px solid #58718b;
+  border-radius:8px;
+  padding:10px;
+  font:inherit;
+  font-size:13px;
+  min-height:42px;
+}
+button { cursor:pointer; }
+button.primary { background:#116747; }
+button.danger { background:#843039; }
+button:disabled { opacity:.4;cursor:not-allowed; }
+button:focus-visible,select:focus-visible {
+  outline:2px solid var(--blue);
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:9px;
+}
+.metric {
+  background:#0e1a2a;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:13px;
+  text-align:center;
+}
+.metric .label { font-size:12px;color:var(--muted); }
+.metric strong {
+  display:block;
+  font-size:clamp(25px,5vw,37px);
+  color:var(--blue);
+  margin:8px 0;
+}
+.metric .unit { font-size:12px;color:var(--muted); }
+.metric .stats {
+  border-top:1px solid var(--line);
+  margin-top:10px;
+  padding-top:8px;
+  font-size:10px;
+  color:var(--muted);
+}
+.row {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  border-bottom:1px solid var(--line);
+  padding:9px 0;
+  font-size:13px;
+}
+.row:last-child { border:0; }
+.value { color:var(--blue);text-align:right; }
+.settings {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:10px;
+}
+.setting {
+  background:#0e1a2a;
+  padding:10px;
+  border-radius:8px;
+}
+.setting label {
+  display:block;
+  font-size:12px;
+  margin-bottom:8px;
+}
+.setting select { width:100%; }
+canvas {
+  width:100%;
+  height:190px;
+  background:#0d1928;
+  border-radius:8px;
+  display:block;
+  margin-top:10px;
+}
+pre {
+  height:240px;
+  overflow:auto;
+  background:#080e18;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:12px;
+  color:#a7e4f4;
+  font-size:11px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.ok { color:var(--green); }
+.bad { color:var(--red); }
+.warn { color:var(--yellow); }
+footer { padding:18px 2px; }
 </style>
 </head>
+
 <body>
 <main>
+
 <header>
-<div>
-<small>LAND CRUISER 200 / LIVE TELEMETRY</small>
-<h1>CARISTA OBD2 DASHBOARD</h1>
-<small>Ver.0.3 · Safari + beacio · Real-time monitoring</small>
-</div>
-<div class="badge" id="status" aria-live="polite">未接続</div>
+  <div>
+    <small>LAND CRUISER 200 / LIVE TELEMETRY</small>
+    <h1>CARISTA OBD2 DASHBOARD</h1>
+    <small>Ver.0.4 · Communication Stability Edition</small>
+  </div>
+  <div class="badge" id="status" aria-live="polite">未接続</div>
 </header>
 
 <section class="panel">
-<h2>01. 接続・計測</h2>
-<div class="buttons">
-<button class="primary" id="connect">Bluetooth接続</button>
-<button id="initialize" disabled>ELM327初期化</button>
-<button class="primary" id="start" disabled>▶ 計測開始</button>
-<button class="danger" id="stop" disabled>■ 計測停止</button>
-<button id="disconnect" disabled>切断</button>
-</div>
-<div class="row"><span>接続デバイス</span><span class="value" id="device">---</span></div>
-<div class="row"><span>通信状態</span><span class="value" id="communication">待機中</span></div>
-<div class="row"><span>取得成功数</span><span class="value" id="successCount">0</span></div>
-<div class="row"><span>取得失敗数</span><span class="value" id="errorCount">0</span></div>
-<div class="buttons" style="margin-top:12px;align-items:center">
-<label for="interval">取得間隔の目標</label>
-<select id="interval">
-<option value="300">300 ms</option>
-<option value="500" selected>500 ms</option>
-<option value="1000">1000 ms</option>
-<option value="2000">2000 ms</option>
-</select>
-</div>
-<p class="hint">1回の取得間隔の目標値です。実際の更新速度はBLE・ECUの応答時間に依存します。車両を停車させて試験してください。</p>
+  <h2>01. 接続・計測制御</h2>
+
+  <div class="buttons">
+    <button class="primary" id="connect">Bluetooth接続</button>
+    <button id="initialize" disabled>ELM327初期化</button>
+    <button class="primary" id="start" disabled>▶ 計測開始</button>
+    <button class="danger" id="stop" disabled>■ 計測停止</button>
+    <button id="disconnect" disabled>Bluetooth切断</button>
+  </div>
+
+  <div class="row">
+    <span>接続デバイス</span>
+    <span class="value" id="device">---</span>
+  </div>
+  <div class="row">
+    <span>通信状態</span>
+    <span class="value" id="communication">待機中</span>
+  </div>
+  <div class="row">
+    <span>初期化状態</span>
+    <span class="value" id="initStatus">未初期化</span>
+  </div>
+  <div class="row">
+    <span>最終応答時間</span>
+    <span class="value" id="latency">---</span>
+  </div>
+
+  <p class="hint">
+    計測停止後は新しいOBD2コマンドを送信しません。
+    送信済みのコマンドは応答完了まで待機します。
+    Bluetooth切断後は再接続・再初期化してください。
+  </p>
 </section>
 
 <section class="panel">
-<h2>02. リアルタイム車両情報</h2>
-<div class="grid" id="metrics"></div>
+  <h2>02. リアルタイム車両情報</h2>
+  <div class="grid" id="metrics"></div>
 </section>
 
 <section class="panel">
-<h2>03. リアルタイムグラフ</h2>
-<label for="chartSelect">表示項目</label>
-<select id="chartSelect"></select>
-<canvas id="chart" width="900" height="220" aria-label="車両データの時系列グラフ"></canvas>
+  <h2>03. PID別更新間隔</h2>
+  <div class="settings" id="settings"></div>
+  <p class="hint">
+    設定値は取得開始の目標間隔です。
+    ECU応答時間によって実際の取得間隔は変動します。
+    設定変更は次の取得サイクルから反映します。
+  </p>
 </section>
 
 <section class="panel">
-<h2>04. データ保存</h2>
-<div class="row"><span>記録件数</span><span class="value" id="recordCount">0</span></div>
-<div class="buttons" style="margin-top:12px">
-<button id="csv">CSV保存</button>
-<button id="copy">ログコピー</button>
-<button id="saveLog">ログTXT保存</button>
-<button id="clearLog">ログ消去</button>
-</div>
+  <h2>04. リアルタイムグラフ</h2>
+  <select id="chartSelect" aria-label="グラフ表示項目"></select>
+  <canvas id="chart" width="900" height="220"></canvas>
 </section>
 
 <section class="panel">
-<h2>05. 通信ログ</h2>
-<pre id="log" aria-live="polite"></pre>
+  <h2>05. 通信統計</h2>
+
+  <div class="row">
+    <span>取得成功数</span>
+    <span class="value" id="successCount">0</span>
+  </div>
+  <div class="row">
+    <span>取得失敗数</span>
+    <span class="value" id="errorCount">0</span>
+  </div>
+  <div class="row">
+    <span>取得成功率</span>
+    <span class="value" id="successRate">---</span>
+  </div>
+  <div class="row">
+    <span>平均応答時間</span>
+    <span class="value" id="avgLatency">---</span>
+  </div>
+  <div class="row">
+    <span>連続ECU通信失敗</span>
+    <span class="value" id="ecuErrors">0</span>
+  </div>
+  <div class="row">
+    <span>記録件数</span>
+    <span class="value" id="recordCount">0</span>
+  </div>
 </section>
-<footer class="hint">CARISTA OBD2 Dashboard Ver.0.3 · 実車での連続計測は未検証 · 読み取り専用</footer>
+
+<section class="panel">
+  <h2>06. データ保存</h2>
+  <div class="buttons">
+    <button id="csv">CSV保存</button>
+    <button id="copy">ログコピー</button>
+    <button id="saveLog">ログTXT保存</button>
+    <button id="clearLog">ログ消去</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>07. 通信ログ</h2>
+  <pre id="log" aria-live="polite"></pre>
+</section>
+
+<footer class="hint">
+  CARISTA OBD2 Dashboard Ver.0.4<br>
+  Safari + beacio / Windows Chrome・Edge<br>
+  読み取り専用・実車連続動作未検証
+</footer>
+
 </main>
 
 <script>
 "use strict";
+
 (() => {
-const $=id=>document.getElementById(id);
-const SERVICE="0000fff0-0000-1000-8000-00805f9b34fb";
-const RX="0000fff1-0000-1000-8000-00805f9b34fb";
-const TX="0000fff2-0000-1000-8000-00805f9b34fb";
-const enc=new TextEncoder(),dec=new TextDecoder();
-const definitions=[
-{id:"rpm",name:"エンジン回転数",cmd:"010C",unit:"rpm",digits:0,max:6000},
-{id:"coolant",name:"エンジン水温",cmd:"0105",unit:"℃",digits:0,max:130},
-{id:"voltage",name:"OBD端子電圧",cmd:"ATRV",unit:"V",digits:1,max:16},
-{id:"ecuVoltage",name:"ECU電圧",cmd:"0142",unit:"V",digits:2,max:16},
-{id:"speed",name:"車速",cmd:"010D",unit:"km/h",digits:0,max:180},
-{id:"load",name:"エンジン負荷率",cmd:"0104",unit:"%",digits:1,max:100}
+
+const $ = id => document.getElementById(id);
+
+const SERVICE = "0000fff0-0000-1000-8000-00805f9b34fb";
+const RX = "0000fff1-0000-1000-8000-00805f9b34fb";
+const TX = "0000fff2-0000-1000-8000-00805f9b34fb";
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+const definitions = [
+  {id:"rpm",name:"エンジン回転数",cmd:"010C",unit:"rpm",digits:0,interval:500},
+  {id:"coolant",name:"エンジン水温",cmd:"0105",unit:"℃",digits:0,interval:2000},
+  {id:"voltage",name:"OBD端子電圧",cmd:"ATRV",unit:"V",digits:1,interval:3000},
+  {id:"ecuVoltage",name:"ECU電圧",cmd:"0142",unit:"V",digits:2,interval:2000},
+  {id:"speed",name:"車速",cmd:"010D",unit:"km/h",digits:0,interval:500},
+  {id:"load",name:"エンジン負荷率",cmd:"0104",unit:"%",digits:1,interval:1000}
 ];
-const data={};
-definitions.forEach(d=>data[d.id]={value:null,min:null,max:null,history:[]});
-let device=null,server=null,rx=null,tx=null,pending=null,queue=Promise.resolve(),running=false,busy=false,session=0,success=0,errors=0,logs=[],records=[];
-const connected=()=>!!device?.gatt?.connected&&!!rx&&!!tx;
-function log(s,level="INFO"){
-const line=`[${new Date().toLocaleTimeString("ja-JP")}] [${level}] ${s}`;
-logs.push(line);if(logs.length>1500)logs.shift();
-$("log").textContent=logs.join("\n");$("log").scrollTop=$("log").scrollHeight;
-}
-function state(s){$("status").textContent=s}
-function updateButtons(){
-const c=connected();
-$("connect").disabled=busy||c;
-$("initialize").disabled=busy||!c||running;
-$("start").disabled=busy||!c||running;
-$("stop").disabled=!running;
-$("disconnect").disabled=busy||!c;
-}
-function render(){
-$("metrics").innerHTML=definitions.map(d=>{
-const v=data[d.id],fmt=n=>n===null?"---":n.toFixed(d.digits);
-return `<div class="metric"><div class="label">${d.name}</div><strong>${fmt(v.value)}</strong><div class="unit">${d.unit}</div><div class="stats">MIN ${fmt(v.min)} / MAX ${fmt(v.max)}</div></div>`;
-}).join("");
-$("successCount").textContent=success;
-$("errorCount").textContent=errors;
-$("recordCount").textContent=records.length;
-drawChart();
-}
-function addValue(id,value){
-if(!Number.isFinite(value))return;
-const v=data[id];v.value=value;
-v.min=v.min===null?value:Math.min(v.min,value);
-v.max=v.max===null?value:Math.max(v.max,value);
-v.history.push({t:Date.now(),v:value});if(v.history.length>100)v.history.shift();
-records.push({time:new Date().toISOString(),id,value});
-if(records.length>20000)records.shift();
-render();
-}
-function drawChart(){
-const c=$("chart"),ctx=c.getContext("2d"),w=c.width,h=c.height;
-ctx.clearRect(0,0,w,h);
-const id=$("chartSelect").value,d=definitions.find(x=>x.id===id);
-if(!d)return;
-const arr=data[id].history;
-ctx.font="12px system-ui";
-const vals=arr.map(x=>x.v),lo=vals.length?Math.min(...vals):0,hi=vals.length?Math.max(...vals):d.max;
-const pad=Math.max((hi-lo)*.15,1),ymin=Math.max(0,lo-pad),ymax=Math.max(ymin+1,hi+pad);
-for(let i=0;i<5;i++){
-const y=12+i*(h-32)/4;
-ctx.strokeStyle="#34475d";ctx.beginPath();ctx.moveTo(55,y);ctx.lineTo(w-12,y);ctx.stroke();
-ctx.fillStyle="#9fb2c7";ctx.fillText((ymax-(ymax-ymin)*i/4).toFixed(d.digits),5,y+4);
-}
-ctx.strokeStyle="#67d9f5";ctx.lineWidth=2.5;ctx.beginPath();
-arr.forEach((p,i)=>{
-const x=55+i*(w-70)/Math.max(1,arr.length-1);
-const y=12+(ymax-p.v)/(ymax-ymin)*(h-32);
-if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+
+const allowedCommands = new Set([
+  "ATI","ATE0","ATL0","ATS0","ATH0","ATSP0",
+  "ATRV","0100","0104","0105","010C","010D","0142"
+]);
+
+const data = {};
+definitions.forEach(d => {
+  data[d.id] = {
+    value:null,
+    min:null,
+    max:null,
+    history:[],
+    nextDue:0
+  };
 });
-ctx.stroke();
+
+let device=null;
+let server=null;
+let rx=null;
+let tx=null;
+let pending=null;
+
+let busy=false;
+let running=false;
+let initialized=false;
+let monitorTask=null;
+let session=0;
+
+let success=0;
+let errors=0;
+let ecuErrors=0;
+let latencyTotal=0;
+let latencyCount=0;
+
+let logs=[];
+let records=[];
+
+const connected = () =>
+  Boolean(device?.gatt?.connected && rx && tx);
+
+function log(message,level="INFO") {
+  const line =
+    `[${new Date().toLocaleTimeString("ja-JP")}] ` +
+    `[${level}] ${message}`;
+
+  logs.push(line);
+  if(logs.length>1500) logs.shift();
+
+  $("log").textContent=logs.join("\n");
+  $("log").scrollTop=$("log").scrollHeight;
 }
-function cancelPending(reason){
-if(!pending)return;const p=pending;pending=null;clearTimeout(p.timer);p.reject(Error(reason));
+
+function state(text) {
+  $("status").textContent=text;
 }
-function disconnected(){
-running=false;session++;cancelPending("Bluetooth切断");
-rx=null;tx=null;server=null;
-$("communication").textContent="切断";
-state("未接続");log("Bluetooth切断","WARN");updateButtons();
+
+function updateButtons() {
+  const c=connected();
+  const active=running || monitorTask!==null;
+
+  $("connect").disabled=busy || c;
+  $("initialize").disabled=busy || !c || active;
+  $("start").disabled=busy || !c || !initialized || active;
+  $("stop").disabled=!running;
+  $("disconnect").disabled=busy || !c;
 }
-function receive(e){
-const v=e.target.value,bytes=new Uint8Array(v.buffer,v.byteOffset,v.byteLength),text=dec.decode(bytes);
-log("RX: "+JSON.stringify(text));
-if(!pending)return;
-pending.data+=text;
-if(pending.data.length>8192){cancelPending("受信サイズ超過");return;}
-if(pending.data.includes(">")){
-const p=pending;pending=null;clearTimeout(p.timer);p.resolve(p.data.slice(0,p.data.indexOf(">")));
+
+function render() {
+  $("metrics").innerHTML=definitions.map(d=>{
+    const v=data[d.id];
+    const fmt=n=>n===null?"---":n.toFixed(d.digits);
+
+    return `
+      <div class="metric">
+        <div class="label">${d.name}</div>
+        <strong>${fmt(v.value)}</strong>
+        <div class="unit">${d.unit}</div>
+        <div class="stats">
+          MIN ${fmt(v.min)} / MAX ${fmt(v.max)}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  $("successCount").textContent=success;
+  $("errorCount").textContent=errors;
+  $("successRate").textContent=
+    success+errors>0
+      ?(success/(success+errors)*100).toFixed(1)+"%"
+      :"---";
+
+  $("avgLatency").textContent=
+    latencyCount
+      ?(latencyTotal/latencyCount).toFixed(0)+" ms"
+      :"---";
+
+  $("ecuErrors").textContent=ecuErrors;
+  $("recordCount").textContent=records.length;
+
+  drawChart();
 }
+
+function addValue(id,value) {
+  if(!Number.isFinite(value)) return;
+
+  const v=data[id];
+  v.value=value;
+  v.min=v.min===null?value:Math.min(v.min,value);
+  v.max=v.max===null?value:Math.max(v.max,value);
+
+  v.history.push({t:Date.now(),v:value});
+  if(v.history.length>120) v.history.shift();
+
+  records.push({
+    time:new Date().toISOString(),
+    id,
+    value
+  });
+
+  if(records.length>20000) records.shift();
+
+  render();
 }
-async function connect(){
-if(busy||connected())return;
-busy=true;updateButtons();
-try{
-if(!navigator.bluetooth?.requestDevice)throw Error("Web Bluetooth API非対応。Safariのbeacio設定とHTTPSを確認してください。");
-state("選択中");
-device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});
-$("device").textContent=device.name||"名称なし";
-device.addEventListener("gattserverdisconnected",disconnected);
-state("接続中");
-server=await device.gatt.connect();
-const service=await server.getPrimaryService(SERVICE);
-rx=await service.getCharacteristic(RX);tx=await service.getCharacteristic(TX);
-rx.addEventListener("characteristicvaluechanged",receive);
-await rx.startNotifications();
-session++;state("接続成功");$("communication").textContent="待機中";
-log("CARISTA接続・Notify有効","SUCCESS");
-}catch(e){log(e.name+": "+e.message,"ERROR");state("接続失敗");if(device?.gatt?.connected)device.gatt.disconnect();rx=null;tx=null;server=null;}
-finally{busy=false;updateButtons();}
+
+function drawChart() {
+  const canvas=$("chart");
+  const ctx=canvas.getContext("2d");
+  const w=canvas.width,h=canvas.height;
+
+  ctx.clearRect(0,0,w,h);
+
+  const id=$("chartSelect").value;
+  const d=definitions.find(x=>x.id===id);
+  if(!d) return;
+
+  const arr=data[id].history;
+  const vals=arr.map(x=>x.v);
+
+  const lo=vals.length?Math.min(...vals):0;
+  const hi=vals.length?Math.max(...vals):100;
+  const pad=Math.max((hi-lo)*0.15,1);
+  const ymin=lo-pad;
+  const ymax=Math.max(ymin+1,hi+pad);
+
+  ctx.font="12px system-ui";
+
+  for(let i=0;i<5;i++) {
+    const y=12+i*(h-32)/4;
+    ctx.strokeStyle="#34475d";
+    ctx.beginPath();
+    ctx.moveTo(55,y);
+    ctx.lineTo(w-12,y);
+    ctx.stroke();
+
+    ctx.fillStyle="#9fb2c7";
+    ctx.fillText(
+      (ymax-(ymax-ymin)*i/4).toFixed(d.digits),
+      5,y+4
+    );
+  }
+
+  ctx.strokeStyle="#67d9f5";
+  ctx.lineWidth=2.5;
+  ctx.beginPath();
+
+  arr.forEach((p,i)=>{
+    const x=55+i*(w-70)/Math.max(1,arr.length-1);
+    const y=12+(ymax-p.v)/(ymax-ymin)*(h-32);
+
+    if(i===0) ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  });
+
+  ctx.stroke();
 }
-function disconnect(){running=false;if(device?.gatt?.connected)device.gatt.disconnect();else disconnected();}
-async function write(cmd){
-const bytes=enc.encode(cmd+"\r");
-log("TX: "+cmd);
-if(tx.properties.writeWithoutResponse&&tx.writeValueWithoutResponse)await tx.writeValueWithoutResponse(bytes);
-else if(tx.properties.write&&tx.writeValueWithResponse)await tx.writeValueWithResponse(bytes);
-else if(tx.writeValue)await tx.writeValue(bytes);
-else throw Error("GATT書き込み不可");
+
+function cancelPending(reason) {
+  if(!pending) return;
+
+  const p=pending;
+  pending=null;
+  clearTimeout(p.timer);
+  p.reject(new Error(reason));
 }
-function issue(cmd){
-const run=session;
-const task=queue.then(async()=>{
-if(!connected()||run!==session)throw Error("未接続");
-const result=await new Promise(async(resolve,reject)=>{
-const p={data:"",resolve,reject,timer:null};pending=p;
-p.timer=setTimeout(()=>{if(pending===p){pending=null;reject(Error("応答タイムアウト"));}},5000);
-try{await write(cmd)}catch(e){if(pending===p){pending=null;clearTimeout(p.timer);reject(e);}}
+
+function onDisconnected() {
+  running=false;
+  initialized=false;
+  session++;
+
+  cancelPending("Bluetooth切断");
+
+  rx=null;
+  tx=null;
+  server=null;
+
+  $("communication").textContent="Bluetooth切断";
+  $("initStatus").textContent="再初期化が必要";
+
+  state("未接続");
+  log("Bluetooth切断を検出","WARN");
+  updateButtons();
+}
+
+function receive(event) {
+  const v=event.target.value;
+  const bytes=new Uint8Array(
+    v.buffer,v.byteOffset,v.byteLength
+  );
+  const text=decoder.decode(bytes);
+
+  if(!pending) {
+    log("待機コマンドなしの受信: "+JSON.stringify(text),"WARN");
+    return;
+  }
+
+  pending.data+=text;
+
+  if(pending.data.length>8192) {
+    cancelPending("受信サイズ超過");
+    return;
+  }
+
+  if(pending.data.includes(">")) {
+    const p=pending;
+    pending=null;
+    clearTimeout(p.timer);
+
+    p.resolve(
+      p.data.slice(0,p.data.indexOf(">"))
+    );
+  }
+}
+
+async function connect() {
+  if(busy || connected()) return;
+
+  busy=true;
+  updateButtons();
+
+  try {
+    if(!navigator.bluetooth?.requestDevice) {
+      throw new Error(
+        "Web Bluetooth API非対応。beacioとHTTPSを確認してください。"
+      );
+    }
+
+    state("デバイス選択中");
+
+    const selected=await navigator.bluetooth.requestDevice({
+      acceptAllDevices:true,
+      optionalServices:[SERVICE]
+    });
+
+    if(!selected) throw new Error("機器が選択されませんでした");
+
+    if(selected.name && !/carista/i.test(selected.name)) {
+      if(!confirm("選択機器："+selected.name+"\n接続を続けますか？")) {
+        throw new Error("接続を中止しました");
+      }
+    }
+
+    if(device) {
+      device.removeEventListener(
+        "gattserverdisconnected",onDisconnected
+      );
+    }
+
+    device=selected;
+    device.addEventListener(
+      "gattserverdisconnected",onDisconnected
+    );
+
+    $("device").textContent=device.name||"名称なし";
+
+    state("GATT接続中");
+    server=await device.gatt.connect();
+
+    const service=await server.getPrimaryService(SERVICE);
+    rx=await service.getCharacteristic(RX);
+    tx=await service.getCharacteristic(TX);
+
+    rx.addEventListener("characteristicvaluechanged",receive);
+    await rx.startNotifications();
+
+    session++;
+    initialized=false;
+    ecuErrors=0;
+
+    $("initStatus").textContent="未初期化";
+    $("communication").textContent="接続済み";
+    state("接続成功");
+
+    log("CARISTA接続・Notify有効","SUCCESS");
+
+  } catch(e) {
+    log(e.name+": "+e.message,"ERROR");
+    state("接続失敗");
+
+    if(device?.gatt?.connected) {
+      device.gatt.disconnect();
+    }
+
+    rx=null;
+    tx=null;
+    server=null;
+
+  } finally {
+    busy=false;
+    updateButtons();
+  }
+}
+
+function disconnect() {
+  if(running) {
+    running=false;
+    log("計測停止要求");
+  }
+
+  if(device?.gatt?.connected) {
+    device.gatt.disconnect();
+  } else {
+    onDisconnected();
+  }
+}
+
+async function writeCommand(cmd) {
+  if(!allowedCommands.has(cmd)) {
+    throw new Error("許可されていないコマンド");
+  }
+
+  const bytes=encoder.encode(cmd+"\r");
+  log("TX: "+cmd);
+
+  if(tx.properties.writeWithoutResponse &&
+     tx.writeValueWithoutResponse) {
+    await tx.writeValueWithoutResponse(bytes);
+  } else if(tx.properties.write &&
+            tx.writeValueWithResponse) {
+    await tx.writeValueWithResponse(bytes);
+  } else if(tx.writeValue) {
+    await tx.writeValue(bytes);
+  } else {
+    throw new Error("GATT書き込み不可");
+  }
+}
+
+// 1つのコマンドが完了するまで次を送信しない。
+// 初期化処理と計測処理は同時実行しない。
+async function issue(cmd) {
+  if(!connected()) throw new Error("未接続");
+  if(pending) throw new Error("前のコマンドが処理中");
+
+  const currentSession=session;
+  const start=performance.now();
+
+  const result=await new Promise((resolve,reject)=>{
+    const p={data:"",resolve,reject,timer:null};
+    pending=p;
+
+    p.timer=setTimeout(()=>{
+      if(pending===p) {
+        pending=null;
+        reject(new Error("応答タイムアウト"));
+      }
+    },6000);
+
+    Promise.resolve()
+      .then(()=>writeCommand(cmd))
+      .catch(e=>{
+        if(pending===p) {
+          pending=null;
+          clearTimeout(p.timer);
+          reject(e);
+        }
+      });
+  });
+
+  if(currentSession!==session) {
+    throw new Error("通信セッションが変更されました");
+  }
+
+  const elapsed=performance.now()-start;
+  $("latency").textContent=elapsed.toFixed(0)+" ms";
+  latencyTotal+=elapsed;
+  latencyCount++;
+
+  return result;
+}
+
+function parse(cmd,result) {
+  const lines=result.toUpperCase()
+    .split(/[\r\n]+/)
+    .map(s=>s.trim())
+    .filter(Boolean);
+
+  if(/UNABLE TO CONNECT|NO DATA|ERROR|\?/.test(result.toUpperCase())) {
+    return null;
+  }
+
+  if(cmd==="ATRV") {
+    const m=lines.join(" ").match(/(\d+(?:\.\d+)?)\s*V/);
+    return m?Number(m[1]):null;
+  }
+
+  const prefix="41"+cmd.slice(2);
+
+  for(const line of lines) {
+    if(/SEARCHING|STOPPED/.test(line)) continue;
+
+    const hex=line.replace(/\s+/g,"");
+    if(!/^[0-9A-F]+$/.test(hex)) continue;
+    if(!hex.startsWith(prefix)) continue;
+
+    const p=hex.slice(prefix.length);
+    const A=parseInt(p.slice(0,2),16);
+    const B=parseInt(p.slice(2,4),16);
+
+    if(cmd==="0105"&&p.length>=2) return A-40;
+    if(cmd==="010C"&&p.length>=4) return (256*A+B)/4;
+    if(cmd==="0142"&&p.length>=4) return (256*A+B)/1000;
+    if(cmd==="010D"&&p.length>=2) return A;
+    if(cmd==="0104"&&p.length>=2) return A*100/255;
+  }
+
+  return null;
+}
+
+async function initialize() {
+  if(!connected() || busy || monitorTask) return;
+
+  busy=true;
+  initialized=false;
+  updateButtons();
+
+  $("communication").textContent="初期化中";
+  $("initStatus").textContent="処理中";
+
+  try {
+    for(const cmd of [
+      "ATI","ATE0","ATL0","ATS0","ATH0","ATSP0"
+    ]) {
+      const result=await issue(cmd);
+      log(cmd+" → "+result.replace(/[\r\n]+/g," ").trim());
+
+      if(/UNABLE TO CONNECT|ERROR|\?/.test(result.toUpperCase())) {
+        throw new Error(cmd+" の初期化失敗");
+      }
+
+      if(cmd!=="ATI" && !/\bOK\b/.test(result.toUpperCase())) {
+        throw new Error(cmd+" のOK応答がありません");
+      }
+    }
+
+    initialized=true;
+    $("initStatus").textContent="初期化完了";
+    $("communication").textContent="計測待機";
+    log("ELM327初期化完了","SUCCESS");
+
+  } catch(e) {
+    $("initStatus").textContent="初期化失敗";
+    $("communication").textContent="要確認";
+    log(e.message,"ERROR");
+  } finally {
+    busy=false;
+    updateButtons();
+  }
+}
+
+function sleep(ms) {
+  return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+// 更新時刻が到来したPIDから1件ずつ取得
+async function monitor(run) {
+  try {
+    while(running && connected() && run===session) {
+      const now=Date.now();
+
+      const due=definitions
+        .filter(d=>data[d.id].nextDue<=now)
+        .sort((a,b)=>data[a.id].nextDue-data[b.id].nextDue);
+
+      if(due.length===0) {
+        const next=Math.min(
+          ...definitions.map(d=>data[d.id].nextDue)
+        );
+        await sleep(Math.max(20,Math.min(100,next-now)));
+        continue;
+      }
+
+      const d=due[0];
+
+      if(!running || run!==session) break;
+
+      // 次回の取得予定時刻を設定
+      data[d.id].nextDue=Date.now()+d.interval;
+
+      try {
+        $("communication").textContent="取得中: "+d.name;
+
+        const result=await issue(d.cmd);
+
+        const upper=result.toUpperCase();
+
+        if(/UNABLE TO CONNECT/.test(upper)) {
+          ecuErrors++;
+          errors++;
+          log(d.cmd+" ECU接続失敗","WARN");
+
+          if(ecuErrors>=3) {
+            running=false;
+            $("communication").textContent="ECU接続失敗・停止";
+            state("要確認");
+            log(
+              "ECU接続失敗が3回連続。計測を停止しました。",
+              "ERROR"
+            );
+          }
+        } else {
+          const value=parse(d.cmd,result);
+
+          if(value===null) {
+            errors++;
+            log(d.cmd+" 解析不可: "+JSON.stringify(result),"WARN");
+          } else {
+            success++;
+            ecuErrors=0;
+            addValue(d.id,value);
+          }
+        }
+
+      } catch(e) {
+        errors++;
+        log(d.cmd+": "+e.message,"ERROR");
+
+        if(!connected()) {
+          running=false;
+        }
+      }
+
+      render();
+    }
+  } finally {
+    running=false;
+    monitorTask=null;
+
+    if(connected()) {
+      if($("communication").textContent.indexOf("ECU接続失敗")<0) {
+        $("communication").textContent="停止";
+      }
+      if($("status").textContent!=="要確認") {
+        state("接続済み");
+      }
+    }
+
+    updateButtons();
+    log("計測ループ終了");
+  }
+}
+
+function startMonitoring() {
+  if(!connected() || !initialized || busy ||
+     running || monitorTask) return;
+
+  definitions.forEach(d=>{
+    data[d.id].nextDue=Date.now();
+  });
+
+  ecuErrors=0;
+  running=true;
+  state("計測中");
+
+  const run=session;
+  monitorTask=monitor(run);
+  updateButtons();
+
+  log("リアルタイム計測開始","SUCCESS");
+}
+
+function stopMonitoring() {
+  if(!running) return;
+
+  running=false;
+  state("停止処理中");
+  log("計測停止要求。次のコマンド送信を禁止。");
+  updateButtons();
+}
+
+function download(name,content,type) {
+  const blob=new Blob(["\uFEFF",content],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+
+  a.href=url;
+  a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+// 更新間隔設定画面
+$("settings").innerHTML=definitions.map(d=>`
+  <div class="setting">
+    <label for="setting-${d.id}">${d.name}</label>
+    <select id="setting-${d.id}" data-id="${d.id}">
+      ${[250,500,1000,2000,3000,5000,10000]
+        .map(ms=>`
+          <option value="${ms}" ${ms===d.interval?"selected":""}>
+            ${ms} ms
+          </option>
+        `).join("")}
+    </select>
+  </div>
+`).join("");
+
+$("settings").addEventListener("change",e=>{
+  const select=e.target.closest("select[data-id]");
+  if(!select) return;
+
+  const d=definitions.find(x=>x.id===select.dataset.id);
+  if(!d) return;
+
+  d.interval=Number(select.value);
+  data[d.id].nextDue=Date.now()+d.interval;
+
+  log(d.name+" 更新間隔: "+d.interval+" ms");
 });
-return result;
-});
-queue=task.catch(()=>{});
-return task;
-}
-function parse(cmd,result){
-const lines=result.toUpperCase().split(/[\r\n]+/).map(s=>s.trim()).filter(Boolean);
-if(cmd==="ATRV"){
-const m=lines.join(" ").match(/(\d+(?:\.\d+)?)\s*V/);
-return m?Number(m[1]):null;
-}
-const pid=cmd.slice(2),prefix="41"+pid;
-for(const line of lines){
-if(/SEARCHING|NO DATA|ERROR|STOPPED/.test(line))continue;
-const hex=line.replace(/\s+/g,"");
-if(!/^[0-9A-F]+$/.test(hex)||!hex.startsWith(prefix))continue;
-const p=hex.slice(prefix.length);
-const A=parseInt(p.slice(0,2),16),B=parseInt(p.slice(2,4),16);
-if(cmd==="0105"&&p.length>=2)return A-40;
-if(cmd==="010C"&&p.length>=4)return (256*A+B)/4;
-if(cmd==="0142"&&p.length>=4)return (256*A+B)/1000;
-if(cmd==="010D"&&p.length>=2)return A;
-if(cmd==="0104"&&p.length>=2)return A*100/255;
-}
-return null;
-}
-async function initialize(){
-if(!connected()||busy)return;
-busy=true;updateButtons();$("communication").textContent="初期化中";
-try{
-for(const cmd of ["ATI","ATE0","ATL0","ATS0","ATH0","ATSP0"]){
-const result=await issue(cmd);
-log(cmd+" → "+result.replace(/[\r\n]+/g," ").trim(),"SUCCESS");
-if(/NO DATA|ERROR|UNABLE TO CONNECT|\?/.test(result))throw Error(cmd+" に失敗");
-}
-$("communication").textContent="初期化完了";
-log("ELM327初期化完了","SUCCESS");
-}catch(e){$("communication").textContent="初期化失敗";log(e.message,"ERROR");}
-finally{busy=false;updateButtons();}
-}
-async function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
-async function monitor(){
-const run=session;
-while(running&&connected()&&run===session){
-for(const d of definitions){
-if(!running||!connected()||run!==session)break;
-try{
-$("communication").textContent="取得中: "+d.name;
-const result=await issue(d.cmd);
-const value=parse(d.cmd,result);
-if(value===null){errors++;log(d.cmd+" 解析不可: "+JSON.stringify(result),"WARN");}
-else{success++;addValue(d.id,value);}
-}catch(e){errors++;log(d.cmd+": "+e.message,"ERROR");}
-render();
-if(!running)break;
-await sleep(Number($("interval").value));
-}
-}
-running=false;$("communication").textContent=connected()?"停止":"切断";updateButtons();
-}
-function download(name,content,type){
-const blob=new Blob(["\uFEFF",content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
-a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
-setTimeout(()=>URL.revokeObjectURL(url),30000);
-}
+
+$("chartSelect").innerHTML=definitions.map(d=>
+  `<option value="${d.id}">${d.name}</option>`
+).join("");
+
 $("connect").addEventListener("click",connect);
 $("disconnect").addEventListener("click",disconnect);
 $("initialize").addEventListener("click",initialize);
-$("start").addEventListener("click",()=>{
-if(running||!connected()||busy)return;
-running=true;state("計測中");updateButtons();monitor();
-});
-$("stop").addEventListener("click",()=>{running=false;state("接続済み");log("計測停止要求");updateButtons();});
+$("start").addEventListener("click",startMonitoring);
+$("stop").addEventListener("click",stopMonitoring);
 $("chartSelect").addEventListener("change",drawChart);
+
 $("copy").addEventListener("click",async()=>{
-try{await navigator.clipboard.writeText(logs.join("\n"));log("ログコピー成功");}
-catch(e){log("コピー失敗。長押しで選択してください","WARN");}
+  try {
+    await navigator.clipboard.writeText(logs.join("\n"));
+    log("ログコピー成功");
+  } catch(e) {
+    log("コピー失敗。ログ欄を長押ししてください","WARN");
+  }
 });
-$("saveLog").addEventListener("click",()=>download("carista_v03_log.txt",logs.join("\n"),"text/plain;charset=utf-8"));
+
+$("saveLog").addEventListener("click",()=>{
+  download(
+    "carista_v04_log.txt",
+    logs.join("\n"),
+    "text/plain;charset=utf-8"
+  );
+});
+
 $("csv").addEventListener("click",()=>{
-const esc=x=>'"'+String(x).replace(/"/g,'""')+'"';
-const rows=[["time","item","value"].map(esc).join(","),...records.map(r=>[r.time,r.id,r.value].map(esc).join(","))];
-download("carista_v03_data.csv",rows.join("\r\n"),"text/csv;charset=utf-8");
+  const esc=x=>'"'+String(x).replace(/"/g,'""')+'"';
+
+  const rows=[
+    ["time","item","value"].map(esc).join(","),
+    ...records.map(r=>
+      [r.time,r.id,r.value].map(esc).join(",")
+    )
+  ];
+
+  download(
+    "carista_v04_data.csv",
+    rows.join("\r\n"),
+    "text/csv;charset=utf-8"
+  );
 });
-$("clearLog").addEventListener("click",()=>{logs=[];$("log").textContent="";});
-$("chartSelect").innerHTML=definitions.map(d=>`<option value="${d.id}">${d.name}</option>`).join("");
-log("CARISTA OBD2 Dashboard Ver.0.3 起動");
+
+$("clearLog").addEventListener("click",()=>{
+  logs=[];
+  $("log").textContent="";
+});
+
+log("CARISTA OBD2 Dashboard Ver.0.4 起動");
 log("実測UUID FFF0 / FFF1 / FFF2");
-log("読み取り専用・逐次コマンド処理");
-render();updateButtons();
+log("逐次通信・停止制御・PID別更新間隔対応");
+log("ECU接続失敗3回連続で計測停止");
+
+render();
+updateButtons();
+
 })();
 </script>
 </body>
