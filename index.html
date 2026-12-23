@@ -4,1238 +4,330 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-
-<title>CARISTA BLE TEST Ver.0.2.1</title>
-
+<title>CARISTA OBD2 Dashboard Ver.0.3</title>
 <style>
-:root {
-    color-scheme: dark;
-    --bg: #0b1220;
-    --panel: #172334;
-    --line: #34475d;
-    --text: #edf5ff;
-    --muted: #9fb2c7;
-    --blue: #67d9f5;
-    --green: #4ade80;
-    --red: #fb7185;
-    --yellow: #facc15;
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    padding: 14px;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont,
-                 "Segoe UI", sans-serif;
-}
-
-main {
-    max-width: 900px;
-    margin: auto;
-}
-
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-h1 {
-    font-size: 24px;
-    margin: 5px 0;
-}
-
-h2 {
-    font-size: 16px;
-    margin: 0 0 14px;
-}
-
-small, .hint {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.panel {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 15px;
-    margin-top: 14px;
-}
-
-.badge {
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    padding: 7px 12px;
-    font-size: 12px;
-    color: var(--yellow);
-}
-
-.row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 1px solid var(--line);
-    padding: 10px 0;
-    font-size: 13px;
-}
-
-.row:last-child {
-    border: 0;
-}
-
-.value {
-    color: var(--blue);
-    text-align: right;
-    overflow-wrap: anywhere;
-}
-
-.buttons {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-button {
-    background: #28415b;
-    color: white;
-    border: 1px solid #58718b;
-    border-radius: 8px;
-    padding: 11px 13px;
-    font: inherit;
-    font-size: 13px;
-    min-height: 43px;
-    cursor: pointer;
-}
-
-button.primary {
-    background: #116747;
-}
-
-button.danger {
-    background: #843039;
-}
-
-button:disabled {
-    opacity: .4;
-    cursor: not-allowed;
-}
-
-button:focus-visible,
-input:focus-visible {
-    outline: 2px solid var(--blue);
-}
-
-input {
-    background: #0b1522;
-    color: white;
-    border: 1px solid #536b84;
-    border-radius: 7px;
-    padding: 12px;
-    font: inherit;
-    width: 100%;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(140px, 1fr));
-    gap: 9px;
-}
-
-.metric {
-    background: #0e1a2a;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 13px;
-    text-align: center;
-}
-
-.metric strong {
-    display: block;
-    font-size: 27px;
-    color: var(--blue);
-    margin: 9px 0 3px;
-}
-
-.metric span {
-    font-size: 12px;
-    color: var(--muted);
-}
-
-pre {
-    height: 270px;
-    overflow: auto;
-    background: #080e18;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 12px;
-    color: #a7e4f4;
-    font-size: 11px;
-    line-height: 1.6;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.ok {
-    color: var(--green);
-}
-
-.bad {
-    color: var(--red);
-}
-
-.warn {
-    color: var(--yellow);
-}
-
-label {
-    display: block;
-    font-size: 13px;
-    margin: 12px 0 7px;
-}
-
-footer {
-    padding: 18px 2px;
-}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#172334;--line:#34475d;--text:#edf5ff;--muted:#9fb2c7;--blue:#67d9f5;--green:#4ade80;--red:#fb7185;--yellow:#facc15}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1050px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:23px;margin:5px 0}
+h2{font-size:16px;margin:0 0 12px}
+small,.hint{font-size:12px;color:var(--muted);line-height:1.6}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:13px}
+.badge{border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:12px;color:var(--yellow)}
+.buttons{display:flex;gap:8px;flex-wrap:wrap}
+button,select,input{background:#28415b;color:white;border:1px solid #58718b;border-radius:8px;padding:10px;font:inherit;font-size:13px;min-height:42px}
+button{cursor:pointer}
+button.primary{background:#116747}
+button.danger{background:#843039}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.metric{background:#0e1a2a;border:1px solid var(--line);border-radius:10px;padding:13px;text-align:center}
+.metric .label{font-size:12px;color:var(--muted)}
+.metric strong{display:block;font-size:clamp(25px,5vw,37px);color:var(--blue);margin:8px 0}
+.metric .unit{font-size:12px;color:var(--muted)}
+.metric .stats{border-top:1px solid var(--line);margin-top:11px;padding-top:8px;font-size:10px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0;font-size:13px}
+.row:last-child{border:0}
+.value{color:var(--blue)}
+label{font-size:12px;color:var(--muted)}
+canvas{width:100%;height:190px;background:#0d1928;border-radius:8px;display:block;margin-top:10px}
+pre{height:220px;overflow:auto;background:#080e18;border:1px solid var(--line);border-radius:8px;padding:12px;color:#a7e4f4;font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{padding:18px 2px}
 </style>
 </head>
-
 <body>
 <main>
-
 <header>
-    <div>
-        <small>
-            LAND CRUISER 200 / OBD2 DEVELOPMENT
-        </small>
-
-        <h1>CARISTA BLE TEST</h1>
-
-        <small>
-            Ver.0.2.1 · Safari + beacio · PID解析修正版
-        </small>
-    </div>
-
-    <div class="badge" id="status" aria-live="polite">
-        未接続
-    </div>
+<div>
+<small>LAND CRUISER 200 / LIVE TELEMETRY</small>
+<h1>CARISTA OBD2 DASHBOARD</h1>
+<small>Ver.0.3 · Safari + beacio · Real-time monitoring</small>
+</div>
+<div class="badge" id="status" aria-live="polite">未接続</div>
 </header>
 
 <section class="panel">
-    <h2>01. 接続状態</h2>
-
-    <div class="row">
-        <span>Web Bluetooth API</span>
-        <span class="value" id="api">確認中</span>
-    </div>
-
-    <div class="row">
-        <span>接続デバイス</span>
-        <span class="value" id="device">---</span>
-    </div>
-
-    <div class="row">
-        <span>GATT接続</span>
-        <span class="value" id="gatt">---</span>
-    </div>
-
-    <div class="row">
-        <span>受信通知</span>
-        <span class="value" id="notify">---</span>
-    </div>
-
-    <div class="row">
-        <span>最終応答</span>
-        <span class="value" id="last">---</span>
-    </div>
-
-    <div class="buttons" style="margin-top:13px">
-        <button class="primary" id="connect">
-            Bluetooth接続
-        </button>
-
-        <button class="danger" id="disconnect" disabled>
-            切断
-        </button>
-
-        <button id="initialize" disabled>
-            ELM327初期化
-        </button>
-    </div>
-
-    <p class="hint">
-        停車・Pレンジ・パーキングブレーキの状態で
-        試験してください。
-        CARISTA公式アプリは終了してください。
-    </p>
+<h2>01. 接続・計測</h2>
+<div class="buttons">
+<button class="primary" id="connect">Bluetooth接続</button>
+<button id="initialize" disabled>ELM327初期化</button>
+<button class="primary" id="start" disabled>▶ 計測開始</button>
+<button class="danger" id="stop" disabled>■ 計測停止</button>
+<button id="disconnect" disabled>切断</button>
+</div>
+<div class="row"><span>接続デバイス</span><span class="value" id="device">---</span></div>
+<div class="row"><span>通信状態</span><span class="value" id="communication">待機中</span></div>
+<div class="row"><span>取得成功数</span><span class="value" id="successCount">0</span></div>
+<div class="row"><span>取得失敗数</span><span class="value" id="errorCount">0</span></div>
+<div class="buttons" style="margin-top:12px;align-items:center">
+<label for="interval">取得間隔の目標</label>
+<select id="interval">
+<option value="300">300 ms</option>
+<option value="500" selected>500 ms</option>
+<option value="1000">1000 ms</option>
+<option value="2000">2000 ms</option>
+</select>
+</div>
+<p class="hint">1回の取得間隔の目標値です。実際の更新速度はBLE・ECUの応答時間に依存します。車両を停車させて試験してください。</p>
 </section>
 
 <section class="panel">
-    <h2>02. 車両情報</h2>
-
-    <div class="grid">
-
-        <div class="metric">
-            <span>エンジン回転数</span>
-            <strong id="rpm">---</strong>
-            <span>rpm</span>
-        </div>
-
-        <div class="metric">
-            <span>冷却水温</span>
-            <strong id="coolant">---</strong>
-            <span>℃</span>
-        </div>
-
-        <div class="metric">
-            <span>OBD端子電圧</span>
-            <strong id="voltage">---</strong>
-            <span>V</span>
-        </div>
-
-        <div class="metric">
-            <span>ECU電圧</span>
-            <strong id="ecuVoltage">---</strong>
-            <span>V</span>
-        </div>
-
-    </div>
+<h2>02. リアルタイム車両情報</h2>
+<div class="grid" id="metrics"></div>
 </section>
 
 <section class="panel">
-    <h2>03. コマンド送信</h2>
-
-    <div class="buttons" id="presets">
-        <button data-command="ATI">ATI 識別情報</button>
-        <button data-command="ATRV">ATRV 電圧</button>
-        <button data-command="0100">0100 対応PID</button>
-        <button data-command="0105">0105 水温</button>
-        <button data-command="010C">010C 回転数</button>
-        <button data-command="0142">0142 ECU電圧</button>
-    </div>
-
-    <label for="command">
-        手動コマンド（読み取り専用）
-    </label>
-
-    <div class="buttons">
-        <input
-            id="command"
-            value="ATI"
-            style="flex:1;min-width:120px"
-            autocapitalize="characters"
-            spellcheck="false"
-        >
-
-        <button id="send" disabled>
-            送信
-        </button>
-    </div>
-
-    <p class="hint">
-        コマンド末尾にはCR（0D）を付加します。
-        応答終端「&gt;」を待ってから
-        次のコマンドを送信します。
-    </p>
+<h2>03. リアルタイムグラフ</h2>
+<label for="chartSelect">表示項目</label>
+<select id="chartSelect"></select>
+<canvas id="chart" width="900" height="220" aria-label="車両データの時系列グラフ"></canvas>
 </section>
 
 <section class="panel">
-    <h2>04. 通信ログ</h2>
-
-    <div class="buttons">
-        <button id="copy">コピー</button>
-        <button id="save">TXT保存</button>
-        <button id="csv">CSV保存</button>
-        <button id="clear">消去</button>
-    </div>
-
-    <pre id="log" aria-live="polite"></pre>
+<h2>04. データ保存</h2>
+<div class="row"><span>記録件数</span><span class="value" id="recordCount">0</span></div>
+<div class="buttons" style="margin-top:12px">
+<button id="csv">CSV保存</button>
+<button id="copy">ログコピー</button>
+<button id="saveLog">ログTXT保存</button>
+<button id="clearLog">ログ消去</button>
+</div>
 </section>
 
-<footer class="hint">
-    CARISTA BLE TEST Ver.0.2.1<br>
-    対象：2016 TOYOTA LAND CRUISER 200<br>
-    Safari + beacio / Chrome / Edge<br>
-    ECU書き込み・DTC消去・車両制御コマンドなし
-</footer>
-
+<section class="panel">
+<h2>05. 通信ログ</h2>
+<pre id="log" aria-live="polite"></pre>
+</section>
+<footer class="hint">CARISTA OBD2 Dashboard Ver.0.3 · 実車での連続計測は未検証 · 読み取り専用</footer>
 </main>
 
 <script>
 "use strict";
-
 (() => {
-
-const $ = id => document.getElementById(id);
-
-// ========================================
-// CARISTA 実測BLE UUID
-// ========================================
-
-const SERVICE =
-    "0000fff0-0000-1000-8000-00805f9b34fb";
-
-const RX =
-    "0000fff1-0000-1000-8000-00805f9b34fb";
-
-const TX =
-    "0000fff2-0000-1000-8000-00805f9b34fb";
-
-// ========================================
-// 許可コマンド
-// ========================================
-
-const allowed = new Set([
-    "ATI",
-    "ATE0",
-    "ATL0",
-    "ATS0",
-    "ATH0",
-    "ATSP0",
-    "ATRV",
-    "0100",
-    "0105",
-    "010C",
-    "0142"
-]);
-
-let device = null;
-let server = null;
-let rx = null;
-let tx = null;
-
-let busy = false;
-let queue = Promise.resolve();
-let pending = null;
-let session = 0;
-
-let logLines = [];
-let records = [];
-
-const encoder = new TextEncoder();
-const decoder = new TextDecoder();
-
-// ========================================
-// 接続状態
-// ========================================
-
-const connected = () =>
-    Boolean(device?.gatt?.connected && rx && tx);
-
-function state(text) {
-    $("status").textContent = text;
+const $=id=>document.getElementById(id);
+const SERVICE="0000fff0-0000-1000-8000-00805f9b34fb";
+const RX="0000fff1-0000-1000-8000-00805f9b34fb";
+const TX="0000fff2-0000-1000-8000-00805f9b34fb";
+const enc=new TextEncoder(),dec=new TextDecoder();
+const definitions=[
+{id:"rpm",name:"エンジン回転数",cmd:"010C",unit:"rpm",digits:0,max:6000},
+{id:"coolant",name:"エンジン水温",cmd:"0105",unit:"℃",digits:0,max:130},
+{id:"voltage",name:"OBD端子電圧",cmd:"ATRV",unit:"V",digits:1,max:16},
+{id:"ecuVoltage",name:"ECU電圧",cmd:"0142",unit:"V",digits:2,max:16},
+{id:"speed",name:"車速",cmd:"010D",unit:"km/h",digits:0,max:180},
+{id:"load",name:"エンジン負荷率",cmd:"0104",unit:"%",digits:1,max:100}
+];
+const data={};
+definitions.forEach(d=>data[d.id]={value:null,min:null,max:null,history:[]});
+let device=null,server=null,rx=null,tx=null,pending=null,queue=Promise.resolve(),running=false,busy=false,session=0,success=0,errors=0,logs=[],records=[];
+const connected=()=>!!device?.gatt?.connected&&!!rx&&!!tx;
+function log(s,level="INFO"){
+const line=`[${new Date().toLocaleTimeString("ja-JP")}] [${level}] ${s}`;
+logs.push(line);if(logs.length>1500)logs.shift();
+$("log").textContent=logs.join("\n");$("log").scrollTop=$("log").scrollHeight;
 }
-
-// ========================================
-// ログ
-// ========================================
-
-function log(message, level = "INFO") {
-
-    const line =
-        `[${new Date().toLocaleTimeString("ja-JP")}] ` +
-        `[${level}] ${message}`;
-
-    logLines.push(line);
-
-    if (logLines.length > 1200) {
-        logLines.shift();
-    }
-
-    $("log").textContent = logLines.join("\n");
-    $("log").scrollTop = $("log").scrollHeight;
-
+function state(s){$("status").textContent=s}
+function updateButtons(){
+const c=connected();
+$("connect").disabled=busy||c;
+$("initialize").disabled=busy||!c||running;
+$("start").disabled=busy||!c||running;
+$("stop").disabled=!running;
+$("disconnect").disabled=busy||!c;
 }
-
-// ========================================
-// ボタン状態
-// ========================================
-
-function buttons() {
-
-    const c = connected();
-
-    $("connect").disabled = busy || c;
-    $("disconnect").disabled = busy || !c;
-    $("initialize").disabled = busy || !c;
-    $("send").disabled = busy || !c;
-
-    $("presets")
-        .querySelectorAll("button")
-        .forEach(button => {
-            button.disabled = busy || !c;
-        });
-
+function render(){
+$("metrics").innerHTML=definitions.map(d=>{
+const v=data[d.id],fmt=n=>n===null?"---":n.toFixed(d.digits);
+return `<div class="metric"><div class="label">${d.name}</div><strong>${fmt(v.value)}</strong><div class="unit">${d.unit}</div><div class="stats">MIN ${fmt(v.min)} / MAX ${fmt(v.max)}</div></div>`;
+}).join("");
+$("successCount").textContent=success;
+$("errorCount").textContent=errors;
+$("recordCount").textContent=records.length;
+drawChart();
 }
-
-// ========================================
-// 保留中コマンドの解除
-// ========================================
-
-function resetPending(reason) {
-
-    if (!pending) return;
-
-    const p = pending;
-
-    pending = null;
-
-    clearTimeout(p.timer);
-
-    p.reject(new Error(reason));
-
+function addValue(id,value){
+if(!Number.isFinite(value))return;
+const v=data[id];v.value=value;
+v.min=v.min===null?value:Math.min(v.min,value);
+v.max=v.max===null?value:Math.max(v.max,value);
+v.history.push({t:Date.now(),v:value});if(v.history.length>100)v.history.shift();
+records.push({time:new Date().toISOString(),id,value});
+if(records.length>20000)records.shift();
+render();
 }
-
-// ========================================
-// 切断処理
-// ========================================
-
-function onDisconnect() {
-
-    session++;
-
-    resetPending("Bluetooth切断");
-
-    rx = null;
-    tx = null;
-    server = null;
-
-    $("gatt").textContent = "DISCONNECTED";
-    $("notify").textContent = "停止";
-
-    state("未接続");
-
-    log("GATT切断", "WARN");
-
-    buttons();
-
+function drawChart(){
+const c=$("chart"),ctx=c.getContext("2d"),w=c.width,h=c.height;
+ctx.clearRect(0,0,w,h);
+const id=$("chartSelect").value,d=definitions.find(x=>x.id===id);
+if(!d)return;
+const arr=data[id].history;
+ctx.font="12px system-ui";
+const vals=arr.map(x=>x.v),lo=vals.length?Math.min(...vals):0,hi=vals.length?Math.max(...vals):d.max;
+const pad=Math.max((hi-lo)*.15,1),ymin=Math.max(0,lo-pad),ymax=Math.max(ymin+1,hi+pad);
+for(let i=0;i<5;i++){
+const y=12+i*(h-32)/4;
+ctx.strokeStyle="#34475d";ctx.beginPath();ctx.moveTo(55,y);ctx.lineTo(w-12,y);ctx.stroke();
+ctx.fillStyle="#9fb2c7";ctx.fillText((ymax-(ymax-ymin)*i/4).toFixed(d.digits),5,y+4);
 }
-
-// ========================================
-// BLEデータ受信
-// ========================================
-
-function receive(event) {
-
-    const value = event.target.value;
-
-    const bytes = new Uint8Array(
-        value.buffer,
-        value.byteOffset,
-        value.byteLength
-    );
-
-    const text = decoder.decode(bytes);
-
-    log(
-        "RX HEX: " +
-        Array.from(
-            bytes,
-            b => b.toString(16).padStart(2, "0")
-        ).join(" ").toUpperCase()
-    );
-
-    log("RX TEXT: " + JSON.stringify(text));
-
-    if (!pending) {
-
-        log(
-            "待機中のコマンドがない受信",
-            "WARN"
-        );
-
-        return;
-    }
-
-    pending.data += text;
-
-    if (pending.data.length > 8192) {
-
-        resetPending("受信サイズ上限超過");
-        return;
-
-    }
-
-    if (pending.data.includes(">")) {
-
-        const p = pending;
-
-        pending = null;
-
-        clearTimeout(p.timer);
-
-        const result =
-            p.data.slice(0, p.data.indexOf(">"));
-
-        $("last").textContent =
-            result
-                .replace(/[\r\n]+/g, " ")
-                .trim()
-                .slice(0, 100) || "(空応答)";
-
-        p.resolve(result);
-
-    }
-
+ctx.strokeStyle="#67d9f5";ctx.lineWidth=2.5;ctx.beginPath();
+arr.forEach((p,i)=>{
+const x=55+i*(w-70)/Math.max(1,arr.length-1);
+const y=12+(ymax-p.v)/(ymax-ymin)*(h-32);
+if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+});
+ctx.stroke();
 }
-
-// ========================================
-// Bluetooth接続
-// ========================================
-
-async function connect() {
-
-    if (busy || connected()) return;
-
-    busy = true;
-    buttons();
-
-    try {
-
-        if (!navigator.bluetooth?.requestDevice) {
-
-            throw new Error(
-                "Web Bluetooth APIが利用できません。"
-            );
-
-        }
-
-        state("デバイス選択中");
-
-        const selected =
-            await navigator.bluetooth.requestDevice({
-
-                acceptAllDevices: true,
-
-                optionalServices: [SERVICE]
-
-            });
-
-        if (!selected) {
-
-            throw new Error(
-                "Bluetooth機器が選択されませんでした。"
-            );
-
-        }
-
-        device = selected;
-
-        device.addEventListener(
-            "gattserverdisconnected",
-            onDisconnect
-        );
-
-        $("device").textContent =
-            device.name || "名称なし";
-
-        state("GATT接続中");
-
-        server = await device.gatt.connect();
-
-        $("gatt").textContent = "CONNECTED";
-
-        const service =
-            await server.getPrimaryService(SERVICE);
-
-        rx = await service.getCharacteristic(RX);
-        tx = await service.getCharacteristic(TX);
-
-        rx.addEventListener(
-            "characteristicvaluechanged",
-            receive
-        );
-
-        await rx.startNotifications();
-
-        $("notify").textContent = "有効";
-
-        session++;
-
-        state("接続成功");
-
-        log(
-            "CARISTA GATT接続・Notify開始成功",
-            "SUCCESS"
-        );
-
-    } catch (error) {
-
-        log(
-            error.name + ": " + error.message,
-            "ERROR"
-        );
-
-        state("接続失敗");
-
-        if (device?.gatt?.connected) {
-            device.gatt.disconnect();
-        }
-
-        rx = null;
-        tx = null;
-        server = null;
-
-    } finally {
-
-        busy = false;
-        buttons();
-
-    }
-
+function cancelPending(reason){
+if(!pending)return;const p=pending;pending=null;clearTimeout(p.timer);p.reject(Error(reason));
 }
-
-// ========================================
-// Bluetooth切断
-// ========================================
-
-function disconnect() {
-
-    if (device?.gatt?.connected) {
-        device.gatt.disconnect();
-    } else {
-        onDisconnect();
-    }
-
+function disconnected(){
+running=false;session++;cancelPending("Bluetooth切断");
+rx=null;tx=null;server=null;
+$("communication").textContent="切断";
+state("未接続");log("Bluetooth切断","WARN");updateButtons();
 }
-
-// ========================================
-// コマンド送信
-// ========================================
-
-async function writeCommand(command) {
-
-    const bytes =
-        encoder.encode(command + "\r");
-
-    log(
-        "TX: " + command +
-        " / HEX: " +
-        Array.from(
-            bytes,
-            b => b.toString(16).padStart(2, "0")
-        ).join(" ").toUpperCase()
-    );
-
-    if (
-        tx.properties.writeWithoutResponse &&
-        tx.writeValueWithoutResponse
-    ) {
-
-        await tx.writeValueWithoutResponse(bytes);
-
-    } else if (
-        tx.properties.write &&
-        tx.writeValueWithResponse
-    ) {
-
-        await tx.writeValueWithResponse(bytes);
-
-    } else if (tx.writeValue) {
-
-        await tx.writeValue(bytes);
-
-    } else {
-
-        throw new Error(
-            "対応するGATT Write APIがありません。"
-        );
-
-    }
-
+function receive(e){
+const v=e.target.value,bytes=new Uint8Array(v.buffer,v.byteOffset,v.byteLength),text=dec.decode(bytes);
+log("RX: "+JSON.stringify(text));
+if(!pending)return;
+pending.data+=text;
+if(pending.data.length>8192){cancelPending("受信サイズ超過");return;}
+if(pending.data.includes(">")){
+const p=pending;pending=null;clearTimeout(p.timer);p.resolve(p.data.slice(0,p.data.indexOf(">")));
 }
-
-// ========================================
-// コマンドキュー
-// ========================================
-
-function issue(command) {
-
-    const cmd =
-        command.trim().toUpperCase();
-
-    if (!allowed.has(cmd)) {
-
-        log(
-            "許可されていないコマンド: " + cmd,
-            "ERROR"
-        );
-
-        return Promise.resolve(null);
-
-    }
-
-    const run = session;
-
-    const job = async () => {
-
-        if (!connected() || run !== session) {
-
-            throw new Error("接続がありません");
-
-        }
-
-        const result = await new Promise(
-            async (resolve, reject) => {
-
-                const p = {
-                    data: "",
-                    resolve,
-                    reject,
-                    timer: null
-                };
-
-                pending = p;
-
-                p.timer = setTimeout(() => {
-
-                    if (pending === p) {
-
-                        pending = null;
-
-                        reject(
-                            new Error(
-                                "応答タイムアウト（5秒）"
-                            )
-                        );
-
-                    }
-
-                }, 5000);
-
-                try {
-
-                    await writeCommand(cmd);
-
-                } catch (error) {
-
-                    if (pending === p) {
-
-                        pending = null;
-                        clearTimeout(p.timer);
-                        reject(error);
-
-                    }
-
-                }
-
-            }
-        );
-
-        log(
-            "応答 " + cmd + ": " +
-            JSON.stringify(result),
-            "SUCCESS"
-        );
-
-        records.push({
-            time: new Date().toISOString(),
-            command: cmd,
-            response: result
-                .replace(/[\r\n]+/g, " ")
-                .trim()
-        });
-
-        parse(cmd, result);
-
-        return result;
-
-    };
-
-    const task = queue.then(job);
-
-    queue = task.catch(error => {
-
-        log(
-            cmd + ": " + error.message,
-            "ERROR"
-        );
-
-    });
-
-    return task.catch(() => null);
-
 }
-
-// ========================================
-// PID解析 Ver.0.2.1 修正版
-// ========================================
-
-function parse(cmd, result) {
-
-    const lines = result
-        .toUpperCase()
-        .split(/[\r\n]+/)
-        .map(line => line.trim())
-        .filter(Boolean);
-
-    // OBD端子電圧
-
-    if (cmd === "ATRV") {
-
-        const match = lines
-            .join(" ")
-            .match(/(\d+(?:\.\d+)?)\s*V/);
-
-        if (match) {
-
-            const voltage = Number(match[1]);
-
-            $("voltage").textContent =
-                voltage.toFixed(1);
-
-            log(
-                "OBD端子電圧：" +
-                voltage.toFixed(1) + " V",
-                "SUCCESS"
-            );
-
-        }
-
-        return;
-
-    }
-
-    // PID別応答識別子
-
-    const responseMap = {
-        "0105": "4105",
-        "010C": "410C",
-        "0142": "4142"
-    };
-
-    const prefix = responseMap[cmd];
-
-    if (!prefix) return;
-
-    let payload = null;
-
-    for (const line of lines) {
-
-        if (
-            /SEARCHING|NO DATA|ERROR|STOPPED/
-            .test(line)
-        ) {
-            continue;
-        }
-
-        // スペースあり・なしの両方に対応
-
-        const hex =
-            line.replace(/\s+/g, "");
-
-        if (!/^[0-9A-F]+$/.test(hex)) {
-            continue;
-        }
-
-        if (hex.startsWith(prefix)) {
-
-            payload =
-                hex.slice(prefix.length);
-
-            break;
-
-        }
-
-    }
-
-    if (!payload) {
-
-        log(
-            cmd + " のPID応答が見つかりません",
-            "WARN"
-        );
-
-        return;
-
-    }
-
-    const A =
-        parseInt(payload.slice(0, 2), 16);
-
-    const B =
-        parseInt(payload.slice(2, 4), 16);
-
-    if (
-        cmd === "0105" &&
-        payload.length >= 2
-    ) {
-
-        const temperature = A - 40;
-
-        $("coolant").textContent =
-            temperature.toFixed(0);
-
-        log(
-            "エンジン水温：" +
-            temperature + " ℃",
-            "SUCCESS"
-        );
-
-    }
-
-    if (
-        cmd === "010C" &&
-        payload.length >= 4
-    ) {
-
-        const rpm =
-            (256 * A + B) / 4;
-
-        $("rpm").textContent =
-            rpm.toFixed(0);
-
-        log(
-            "エンジン回転数：" +
-            rpm.toFixed(2) + " rpm",
-            "SUCCESS"
-        );
-
-    }
-
-    if (
-        cmd === "0142" &&
-        payload.length >= 4
-    ) {
-
-        const voltage =
-            (256 * A + B) / 1000;
-
-        $("ecuVoltage").textContent =
-            voltage.toFixed(2);
-
-        log(
-            "ECU電源電圧：" +
-            voltage.toFixed(3) + " V",
-            "SUCCESS"
-        );
-
-    }
-
+async function connect(){
+if(busy||connected())return;
+busy=true;updateButtons();
+try{
+if(!navigator.bluetooth?.requestDevice)throw Error("Web Bluetooth API非対応。Safariのbeacio設定とHTTPSを確認してください。");
+state("選択中");
+device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});
+$("device").textContent=device.name||"名称なし";
+device.addEventListener("gattserverdisconnected",disconnected);
+state("接続中");
+server=await device.gatt.connect();
+const service=await server.getPrimaryService(SERVICE);
+rx=await service.getCharacteristic(RX);tx=await service.getCharacteristic(TX);
+rx.addEventListener("characteristicvaluechanged",receive);
+await rx.startNotifications();
+session++;state("接続成功");$("communication").textContent="待機中";
+log("CARISTA接続・Notify有効","SUCCESS");
+}catch(e){log(e.name+": "+e.message,"ERROR");state("接続失敗");if(device?.gatt?.connected)device.gatt.disconnect();rx=null;tx=null;server=null;}
+finally{busy=false;updateButtons();}
 }
-
-// ========================================
-// ELM327初期化
-// ========================================
-
-async function initialize() {
-
-    if (!connected()) return;
-
-    log("ELM327初期化開始");
-
-    for (
-        const command of
-        ["ATI", "ATE0", "ATL0", "ATS0", "ATH0", "ATSP0"]
-    ) {
-
-        if (!connected()) break;
-
-        await issue(command);
-
-    }
-
-    log(
-        "初期化シーケンス終了"
-    );
-
+function disconnect(){running=false;if(device?.gatt?.connected)device.gatt.disconnect();else disconnected();}
+async function write(cmd){
+const bytes=enc.encode(cmd+"\r");
+log("TX: "+cmd);
+if(tx.properties.writeWithoutResponse&&tx.writeValueWithoutResponse)await tx.writeValueWithoutResponse(bytes);
+else if(tx.properties.write&&tx.writeValueWithResponse)await tx.writeValueWithResponse(bytes);
+else if(tx.writeValue)await tx.writeValue(bytes);
+else throw Error("GATT書き込み不可");
 }
-
-// ========================================
-// ファイル保存
-// ========================================
-
-function download(filename, content, type) {
-
-    const blob = new Blob(
-        ["\uFEFF", content],
-        { type }
-    );
-
-    const url =
-        URL.createObjectURL(blob);
-
-    const a =
-        document.createElement("a");
-
-    a.href = url;
-    a.download = filename;
-
-    document.body.appendChild(a);
-
-    a.click();
-    a.remove();
-
-    setTimeout(() => {
-
-        URL.revokeObjectURL(url);
-
-    }, 30000);
-
+function issue(cmd){
+const run=session;
+const task=queue.then(async()=>{
+if(!connected()||run!==session)throw Error("未接続");
+const result=await new Promise(async(resolve,reject)=>{
+const p={data:"",resolve,reject,timer:null};pending=p;
+p.timer=setTimeout(()=>{if(pending===p){pending=null;reject(Error("応答タイムアウト"));}},5000);
+try{await write(cmd)}catch(e){if(pending===p){pending=null;clearTimeout(p.timer);reject(e);}}
+});
+return result;
+});
+queue=task.catch(()=>{});
+return task;
 }
-
-// ========================================
-// ボタンイベント
-// ========================================
-
-$("connect").addEventListener(
-    "click",
-    connect
-);
-
-$("disconnect").addEventListener(
-    "click",
-    disconnect
-);
-
-$("initialize").addEventListener(
-    "click",
-    initialize
-);
-
-$("send").addEventListener(
-    "click",
-    () => issue($("command").value)
-);
-
-$("presets").addEventListener(
-    "click",
-    event => {
-
-        const button =
-            event.target.closest(
-                "button[data-command]"
-            );
-
-        if (button) {
-
-            issue(button.dataset.command);
-
-        }
-
-    }
-);
-
-$("copy").addEventListener(
-    "click",
-    async () => {
-
-        try {
-
-            await navigator.clipboard.writeText(
-                logLines.join("\n")
-            );
-
-            log("ログをコピーしました");
-
-        } catch (error) {
-
-            log(
-                "コピー不可。ログ欄を長押ししてください",
-                "WARN"
-            );
-
-        }
-
-    }
-);
-
-$("save").addEventListener(
-    "click",
-    () => download(
-        "carista_v021_log.txt",
-        logLines.join("\n"),
-        "text/plain;charset=utf-8"
-    )
-);
-
-$("csv").addEventListener(
-    "click",
-    () => {
-
-        const escapeCSV = value =>
-            '"' +
-            String(value).replace(/"/g, '""') +
-            '"';
-
-        const lines = [
-
-            ["time", "command", "response"]
-                .map(escapeCSV)
-                .join(","),
-
-            ...records.map(record =>
-
-                [
-                    record.time,
-                    record.command,
-                    record.response
-                ]
-                .map(escapeCSV)
-                .join(",")
-
-            )
-
-        ];
-
-        download(
-            "carista_v021_data.csv",
-            lines.join("\r\n"),
-            "text/csv;charset=utf-8"
-        );
-
-    }
-);
-
-$("clear").addEventListener(
-    "click",
-    () => {
-
-        logLines = [];
-
-        $("log").textContent = "";
-
-    }
-);
-
-// ========================================
-// 起動処理
-// ========================================
-
-$("api").textContent =
-    navigator.bluetooth?.requestDevice
-        ? "利用可能"
-        : "非対応";
-
-log(
-    "CARISTA BLE TEST Ver.0.2.1 起動"
-);
-
-log(
-    "通信サービス FFF0 / RX FFF1 / TX FFF2"
-);
-
-log(
-    "スペースなしPID応答解析に対応"
-);
-
-log(
-    "読み取り専用コマンドのみ許可"
-);
-
-buttons();
-
+function parse(cmd,result){
+const lines=result.toUpperCase().split(/[\r\n]+/).map(s=>s.trim()).filter(Boolean);
+if(cmd==="ATRV"){
+const m=lines.join(" ").match(/(\d+(?:\.\d+)?)\s*V/);
+return m?Number(m[1]):null;
+}
+const pid=cmd.slice(2),prefix="41"+pid;
+for(const line of lines){
+if(/SEARCHING|NO DATA|ERROR|STOPPED/.test(line))continue;
+const hex=line.replace(/\s+/g,"");
+if(!/^[0-9A-F]+$/.test(hex)||!hex.startsWith(prefix))continue;
+const p=hex.slice(prefix.length);
+const A=parseInt(p.slice(0,2),16),B=parseInt(p.slice(2,4),16);
+if(cmd==="0105"&&p.length>=2)return A-40;
+if(cmd==="010C"&&p.length>=4)return (256*A+B)/4;
+if(cmd==="0142"&&p.length>=4)return (256*A+B)/1000;
+if(cmd==="010D"&&p.length>=2)return A;
+if(cmd==="0104"&&p.length>=2)return A*100/255;
+}
+return null;
+}
+async function initialize(){
+if(!connected()||busy)return;
+busy=true;updateButtons();$("communication").textContent="初期化中";
+try{
+for(const cmd of ["ATI","ATE0","ATL0","ATS0","ATH0","ATSP0"]){
+const result=await issue(cmd);
+log(cmd+" → "+result.replace(/[\r\n]+/g," ").trim(),"SUCCESS");
+if(/NO DATA|ERROR|UNABLE TO CONNECT|\?/.test(result))throw Error(cmd+" に失敗");
+}
+$("communication").textContent="初期化完了";
+log("ELM327初期化完了","SUCCESS");
+}catch(e){$("communication").textContent="初期化失敗";log(e.message,"ERROR");}
+finally{busy=false;updateButtons();}
+}
+async function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+async function monitor(){
+const run=session;
+while(running&&connected()&&run===session){
+for(const d of definitions){
+if(!running||!connected()||run!==session)break;
+try{
+$("communication").textContent="取得中: "+d.name;
+const result=await issue(d.cmd);
+const value=parse(d.cmd,result);
+if(value===null){errors++;log(d.cmd+" 解析不可: "+JSON.stringify(result),"WARN");}
+else{success++;addValue(d.id,value);}
+}catch(e){errors++;log(d.cmd+": "+e.message,"ERROR");}
+render();
+if(!running)break;
+await sleep(Number($("interval").value));
+}
+}
+running=false;$("communication").textContent=connected()?"停止":"切断";updateButtons();
+}
+function download(name,content,type){
+const blob=new Blob(["\uFEFF",content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$("connect").addEventListener("click",connect);
+$("disconnect").addEventListener("click",disconnect);
+$("initialize").addEventListener("click",initialize);
+$("start").addEventListener("click",()=>{
+if(running||!connected()||busy)return;
+running=true;state("計測中");updateButtons();monitor();
+});
+$("stop").addEventListener("click",()=>{running=false;state("接続済み");log("計測停止要求");updateButtons();});
+$("chartSelect").addEventListener("change",drawChart);
+$("copy").addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(logs.join("\n"));log("ログコピー成功");}
+catch(e){log("コピー失敗。長押しで選択してください","WARN");}
+});
+$("saveLog").addEventListener("click",()=>download("carista_v03_log.txt",logs.join("\n"),"text/plain;charset=utf-8"));
+$("csv").addEventListener("click",()=>{
+const esc=x=>'"'+String(x).replace(/"/g,'""')+'"';
+const rows=[["time","item","value"].map(esc).join(","),...records.map(r=>[r.time,r.id,r.value].map(esc).join(","))];
+download("carista_v03_data.csv",rows.join("\r\n"),"text/csv;charset=utf-8");
+});
+$("clearLog").addEventListener("click",()=>{logs=[];$("log").textContent="";});
+$("chartSelect").innerHTML=definitions.map(d=>`<option value="${d.id}">${d.name}</option>`).join("");
+log("CARISTA OBD2 Dashboard Ver.0.3 起動");
+log("実測UUID FFF0 / FFF1 / FFF2");
+log("読み取り専用・逐次コマンド処理");
+render();updateButtons();
 })();
 </script>
-
 </body>
 </html>
