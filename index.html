@@ -2,990 +2,280 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
-
-<title>CARISTA BLE TEST Ver.0.1</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>CARISTA BLE TEST Ver.0.2</title>
 <style>
-
-:root {
-    color-scheme: dark;
-    --background: #0e1520;
-    --panel: #192534;
-    --border: #34465b;
-    --accent: #67d8f5;
-    --text: #edf5ff;
-    --muted: #a0b2c7;
-    --success: #4ade80;
-    --error: #f87171;
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    padding: 16px;
-    background: var(--background);
-    color: var(--text);
-    font-family: Arial, sans-serif;
-}
-
-.container {
-    max-width: 1000px;
-    margin: auto;
-}
-
-h1 {
-    margin: 8px 0;
-    font-size: 26px;
-}
-
-h2 {
-    font-size: 18px;
-    margin-top: 0;
-}
-
-.subtitle {
-    color: var(--muted);
-    font-size: 12px;
-    letter-spacing: 1px;
-}
-
-.version {
-    color: var(--accent);
-    font-size: 14px;
-}
-
-.panel {
-    padding: 18px;
-    margin-top: 16px;
-    border-radius: 12px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-}
-
-.row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-}
-
-.row:last-child {
-    border-bottom: none;
-}
-
-.value {
-    color: var(--accent);
-    text-align: right;
-    overflow-wrap: anywhere;
-}
-
-.buttons {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(140px, 1fr));
-    gap: 10px;
-}
-
-button {
-    padding: 14px;
-    border: 1px solid #52718d;
-    border-radius: 8px;
-    background: #29425b;
-    color: white;
-    font-size: 15px;
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-button:focus-visible {
-    outline: 3px solid var(--accent);
-}
-
-.connect {
-    background: #15734a;
-}
-
-.disconnect {
-    background: #963636;
-}
-
-.success {
-    color: var(--success);
-}
-
-.error {
-    color: var(--error);
-}
-
-.warning {
-    color: #facc15;
-}
-
-pre {
-    background: #080e16;
-    border: 1px solid var(--border);
-    color: #a5e4f5;
-    padding: 15px;
-    border-radius: 8px;
-    height: 300px;
-    overflow: auto;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-input {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: #080e16;
-    color: var(--text);
-    margin-top: 6px;
-}
-
-.note {
-    font-size: 12px;
-    line-height: 1.7;
-    color: var(--muted);
-}
-
-.service {
-    padding: 12px;
-    margin: 10px 0;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    overflow-wrap: anywhere;
-    font-family: monospace;
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-@media (max-width: 480px) {
-
-    body {
-        padding: 10px;
-    }
-
-    h1 {
-        font-size: 22px;
-    }
-
-    .panel {
-        padding: 12px;
-    }
-
-    .row {
-        font-size: 13px;
-    }
-
-}
-
+:root{color-scheme:dark;--bg:#0b1220;--panel:#172334;--line:#34475d;--text:#edf5ff;--muted:#9fb2c7;--blue:#67d9f5;--green:#4ade80;--red:#fb7185;--yellow:#facc15}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:900px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:24px;margin:5px 0}
+h2{font-size:16px;margin:0 0 14px}
+small,.hint{color:var(--muted);font-size:12px;line-height:1.6}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;margin-top:14px}
+.badge{border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:12px;color:var(--yellow)}
+.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;font-size:13px}
+.row:last-child{border:0}
+.value{color:var(--blue);text-align:right;overflow-wrap:anywhere}
+.buttons{display:flex;gap:8px;flex-wrap:wrap}
+button{background:#28415b;color:white;border:1px solid #58718b;border-radius:8px;padding:11px 13px;font:inherit;font-size:13px;min-height:43px;cursor:pointer}
+button.primary{background:#116747}
+button.danger{background:#843039}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue)}
+input{background:#0b1522;color:white;border:1px solid #536b84;border-radius:7px;padding:12px;font:inherit;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.metric{background:#0e1a2a;border:1px solid var(--line);border-radius:10px;padding:13px;text-align:center}
+.metric strong{display:block;font-size:27px;color:var(--blue);margin:9px 0 3px}
+.metric span{font-size:12px;color:var(--muted)}
+pre{height:270px;overflow:auto;background:#080e18;border:1px solid var(--line);border-radius:8px;padding:12px;color:#a7e4f4;font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}
+label{display:block;font-size:13px;margin:12px 0 7px}
+footer{padding:18px 2px}
 </style>
 </head>
-
 <body>
-
-<div class="container">
-
-    <div class="subtitle">
-        LAND CRUISER 200 / DEVELOPMENT TOOL
-    </div>
-
-    <h1>CARISTA BLE TEST</h1>
-
-    <div class="version">
-        Version 0.1 - Bluetooth Connection Test
-    </div>
-
-    <!-- 環境確認 -->
-
-    <section class="panel">
-
-        <h2>01. 動作環境確認</h2>
-
-        <div class="row">
-            <span>対象車両</span>
-            <span class="value">LAND CRUISER 200</span>
-        </div>
-
-        <div class="row">
-            <span>OBD2アダプター</span>
-            <span class="value">CARISTA 白色従来型</span>
-        </div>
-
-        <div class="row">
-            <span>Web Bluetooth API</span>
-            <span id="apiStatus">未確認</span>
-        </div>
-
-        <div class="row">
-            <span>安全なコンテキスト</span>
-            <span id="httpsStatus">未確認</span>
-        </div>
-
-        <div class="row">
-            <span>Bluetooth利用可否</span>
-            <span id="bluetoothStatus">未確認</span>
-        </div>
-
-        <button id="checkButton">
-            動作環境確認
-        </button>
-
-    </section>
-
-    <!-- 接続状況 -->
-
-    <section class="panel">
-
-        <h2>02. Bluetooth接続状況</h2>
-
-        <div class="row">
-            <span>接続状態</span>
-            <span id="connectionStatus">未接続</span>
-        </div>
-
-        <div class="row">
-            <span>デバイス名</span>
-            <span class="value" id="deviceName">---</span>
-        </div>
-
-        <div class="row">
-            <span>デバイスID</span>
-            <span class="value" id="deviceId">---</span>
-        </div>
-
-        <div class="row">
-            <span>GATT接続</span>
-            <span id="gattStatus">---</span>
-        </div>
-
-        <div class="row">
-            <span>接続時刻</span>
-            <span class="value" id="connectionTime">---</span>
-        </div>
-
-        <label for="customUUID">
-            追加Service UUID（任意）
-        </label>
-
-        <input id="customUUID"
-               placeholder="例：fff0 または128bit UUID">
-
-        <p class="note">
-            nRF Connectで確認したService UUIDが
-            分かる場合は入力してください。
-            不明の場合は空欄で試験できます。
-        </p>
-
-        <div class="buttons">
-
-            <button id="connectButton" class="connect">
-                Bluetooth接続
-            </button>
-
-            <button id="disconnectButton"
-                    class="disconnect" disabled>
-                Bluetooth切断
-            </button>
-
-            <button id="scanButton" disabled>
-                Service UUID確認
-            </button>
-
-        </div>
-
-    </section>
-
-    <!-- UUID一覧 -->
-
-    <section class="panel">
-
-        <h2>03. BLE通信サービス</h2>
-
-        <div id="serviceList" class="note">
-            Bluetooth接続後に表示します。
-        </div>
-
-    </section>
-
-    <!-- ログ -->
-
-    <section class="panel">
-
-        <h2>04. 通信ログ</h2>
-
-        <div class="buttons">
-
-            <button id="clearButton">
-                ログ消去
-            </button>
-
-            <button id="copyButton">
-                ログコピー
-            </button>
-
-            <button id="saveButton">
-                TXT保存
-            </button>
-
-        </div>
-
-        <pre id="logArea" aria-live="polite"></pre>
-
-    </section>
-
-    <p class="note">
-        CARISTA BLE TEST Ver.0.1<br>
-        対象車両：2016 TOYOTA LAND CRUISER 200<br>
-        対象端末：iPhone 12 Pro Max / Windows PC<br>
-        接続試験専用・車両制御コマンド送信なし
-    </p>
-
+<main>
+<header>
+<div>
+<small>LAND CRUISER 200 / OBD2 DEVELOPMENT</small>
+<h1>CARISTA BLE TEST</h1>
+<small>Ver.0.2 · Safari + beacio · ELM327通信試験</small>
 </div>
+<div class="badge" id="status" aria-live="polite">未接続</div>
+</header>
+
+<section class="panel">
+<h2>01. 接続状態</h2>
+<div class="row"><span>Web Bluetooth API</span><span class="value" id="api">確認中</span></div>
+<div class="row"><span>接続デバイス</span><span class="value" id="device">---</span></div>
+<div class="row"><span>GATT接続</span><span class="value" id="gatt">---</span></div>
+<div class="row"><span>受信通知</span><span class="value" id="notify">---</span></div>
+<div class="row"><span>最終応答</span><span class="value" id="last">---</span></div>
+<div class="buttons" style="margin-top:13px">
+<button class="primary" id="connect">Bluetooth接続</button>
+<button class="danger" id="disconnect" disabled>切断</button>
+<button id="initialize" disabled>ELM327初期化</button>
+</div>
+<p class="hint">停車・Pレンジ・パーキングブレーキの状態で試験してください。CARISTA公式アプリは終了してください。</p>
+</section>
+
+<section class="panel">
+<h2>02. 車両情報</h2>
+<div class="grid">
+<div class="metric"><span>エンジン回転数</span><strong id="rpm">---</strong><span>rpm</span></div>
+<div class="metric"><span>冷却水温</span><strong id="coolant">---</strong><span>℃</span></div>
+<div class="metric"><span>OBD端子電圧</span><strong id="voltage">---</strong><span>V</span></div>
+<div class="metric"><span>ECU電圧</span><strong id="ecuVoltage">---</strong><span>V</span></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>03. コマンド送信</h2>
+<div class="buttons" id="presets">
+<button data-command="ATI">ATI 識別情報</button>
+<button data-command="ATRV">ATRV 電圧</button>
+<button data-command="0100">0100 対応PID</button>
+<button data-command="0105">0105 水温</button>
+<button data-command="010C">010C 回転数</button>
+<button data-command="0142">0142 ECU電圧</button>
+</div>
+<label for="command">手動コマンド（読み取り専用の許可リスト方式）</label>
+<div class="buttons">
+<input id="command" value="ATI" style="flex:1;min-width:120px" autocapitalize="characters" spellcheck="false">
+<button id="send" disabled>送信</button>
+</div>
+<p class="hint">送信データにはCR（0D）を付加します。1コマンドずつ応答終端「&gt;」を待ち、タイムアウト時は通信状態を確認します。</p>
+</section>
+
+<section class="panel">
+<h2>04. 通信ログ</h2>
+<div class="buttons">
+<button id="copy">コピー</button>
+<button id="save">TXT保存</button>
+<button id="csv">CSV保存</button>
+<button id="clear">消去</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+</section>
+
+<footer class="hint">CARISTA BLE TEST Ver.0.2 · 実機未検証 · ECU書き込み、DTC消去、車両制御コマンドは送信しません。</footer>
+</main>
 
 <script>
-
 "use strict";
-
-let bluetoothDevice = null;
-let gattServer = null;
-let busy = false;
-
-// 一般的なBLEシリアル通信サービスの候補。
-// CARISTA固有の確定UUIDではありません。
-
-const defaultServiceUUIDs = [
-
-    "0000fff0-0000-1000-8000-00805f9b34fb",
-
-    "0000ffe0-0000-1000-8000-00805f9b34fb",
-
-    "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
-
-    "0000ff00-0000-1000-8000-00805f9b34fb"
-
-];
-
-const $ = id => document.getElementById(id);
-
-// ----------------------------------
-// ログ出力
-// ----------------------------------
-
-function log(message, type = "INFO") {
-
-    const timestamp =
-        new Date().toLocaleTimeString("ja-JP");
-
-    const line =
-        `[${timestamp}] [${type}] ${message}`;
-
-    const logArea = $("logArea");
-
-    logArea.textContent += line + "\n";
-
-    logArea.scrollTop = logArea.scrollHeight;
-
-    console.log(line);
-
+(() => {
+const $=id=>document.getElementById(id);
+const SERVICE="0000fff0-0000-1000-8000-00805f9b34fb";
+const RX="0000fff1-0000-1000-8000-00805f9b34fb";
+const TX="0000fff2-0000-1000-8000-00805f9b34fb";
+const allowed=new Set(["ATI","ATE0","ATL0","ATS0","ATH0","ATSP0","ATRV","0100","0105","010C","0142"]);
+let device=null,server=null,rx=null,tx=null,busy=false,queue=Promise.resolve(),pending=null,buffer="",logLines=[],records=[],session=0;
+const encoder=new TextEncoder(),decoder=new TextDecoder();
+const connected=()=>!!device?.gatt?.connected&&!!rx&&!!tx;
+function log(s,level="INFO"){
+const line=`[${new Date().toLocaleTimeString("ja-JP")}] [${level}] ${s}`;
+logLines.push(line);if(logLines.length>1200)logLines.shift();
+$("log").textContent=logLines.join("\n");$("log").scrollTop=$("log").scrollHeight;
 }
-
-// ----------------------------------
-// ステータス更新
-// ----------------------------------
-
-function setStatus(id, text, className = "") {
-
-    const element = $(id);
-
-    element.textContent = text;
-    element.className = className;
-
+function state(s){$("status").textContent=s}
+function buttons(){
+const c=connected();
+$("connect").disabled=busy||c;
+$("disconnect").disabled=busy||!c;
+$("initialize").disabled=busy||!c;
+$("send").disabled=busy||!c;
+$("presets").querySelectorAll("button").forEach(b=>b.disabled=busy||!c);
 }
-
-// ----------------------------------
-// ボタン状態更新
-// ----------------------------------
-
-function updateButtons() {
-
-    const connected =
-        Boolean(bluetoothDevice?.gatt?.connected);
-
-    $("connectButton").disabled = busy || connected;
-    $("disconnectButton").disabled = busy || !connected;
-    $("scanButton").disabled = busy || !connected;
-
+function resetPending(reason){
+if(!pending)return;
+const p=pending;pending=null;clearTimeout(p.timer);p.reject(new Error(reason));
 }
-
-// ----------------------------------
-// 動作環境確認
-// ----------------------------------
-
-async function checkEnvironment() {
-
-    log("動作環境の確認を開始しました。");
-
-    if (window.isSecureContext) {
-
-        setStatus(
-            "httpsStatus", "OK", "success"
-        );
-
-        log("安全なコンテキスト：OK");
-
-    } else {
-
-        setStatus(
-            "httpsStatus", "要確認", "warning"
-        );
-
-        log("HTTPS環境を確認してください。", "WARN");
-
-    }
-
-    if (!navigator.bluetooth) {
-
-        setStatus(
-            "apiStatus", "非対応", "error"
-        );
-
-        setStatus(
-            "bluetoothStatus", "確認不可", "warning"
-        );
-
-        log(
-            "Web Bluetooth APIが利用できません。",
-            "ERROR"
-        );
-
-        log(
-            "PCはChromeまたはEdge、" +
-            "iPhoneはBluefyなどを使用してください。"
-        );
-
-        return;
-
-    }
-
-    setStatus(
-        "apiStatus", "対応", "success"
-    );
-
-    log("Web Bluetooth API：対応");
-
-    try {
-
-        if (navigator.bluetooth.getAvailability) {
-
-            const available =
-                await navigator.bluetooth.getAvailability();
-
-            setStatus(
-                "bluetoothStatus",
-                available ? "利用可能" : "利用不可",
-                available ? "success" : "error"
-            );
-
-            log(
-                "Bluetooth利用可否：" + available
-            );
-
-        } else {
-
-            setStatus(
-                "bluetoothStatus",
-                "API確認済み",
-                "warning"
-            );
-
-            log("getAvailabilityは未対応です。");
-
-        }
-
-    } catch (error) {
-
-        log(error.message, "WARN");
-
-    }
-
+function onDisconnect(){
+session++;
+resetPending("Bluetooth切断");
+rx=null;tx=null;server=null;buffer="";
+$("gatt").textContent="DISCONNECTED";$("notify").textContent="停止";
+state("未接続");log("GATT切断","WARN");buttons();
 }
-
-// ----------------------------------
-// UUIDの整形
-// ----------------------------------
-
-function normalizeUUID(value) {
-
-    const uuid = value.trim().toLowerCase();
-
-    if (/^[0-9a-f]{4}$/.test(uuid)) {
-
-        return "0000" + uuid +
-            "-0000-1000-8000-00805f9b34fb";
-
-    }
-
-    if (
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
-        .test(uuid)
-    ) {
-
-        return uuid;
-
-    }
-
-    throw new Error("Service UUIDの形式が正しくありません。");
-
+function receive(event){
+const bytes=new Uint8Array(event.target.value.buffer,event.target.value.byteOffset,event.target.value.byteLength);
+const text=decoder.decode(bytes);
+log("RX HEX: "+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join(" ").toUpperCase());
+log("RX TEXT: "+JSON.stringify(text));
+if(!pending){log("待機中のコマンドがない受信","WARN");return;}
+pending.data+=text;
+if(pending.data.length>8192){resetPending("受信サイズ上限超過");return;}
+if(pending.data.includes(">")){
+const p=pending;pending=null;clearTimeout(p.timer);
+const result=p.data.slice(0,p.data.indexOf(">"));
+$("last").textContent=result.replace(/[\r\n]+/g," ").trim().slice(0,100)||"(空応答)";
+p.resolve(result);
 }
-
-// ----------------------------------
-// Bluetooth接続
-// ----------------------------------
-
-async function connectBluetooth() {
-
-    if (busy) return;
-
-    if (!navigator.bluetooth) {
-
-        log("Web Bluetooth API非対応です。", "ERROR");
-        return;
-
-    }
-
-    if (bluetoothDevice?.gatt?.connected) {
-
-        log("すでに接続されています。", "WARN");
-        return;
-
-    }
-
-    busy = true;
-    updateButtons();
-
-    try {
-
-        const services = [...defaultServiceUUIDs];
-
-        const customUUID = $("customUUID").value.trim();
-
-        if (customUUID) {
-
-            services.push(normalizeUUID(customUUID));
-
-        }
-
-        const optionalServices =
-            [...new Set(services)];
-
-        log("Bluetoothデバイスの選択を開始します。");
-
-        setStatus(
-            "connectionStatus",
-            "検索・選択中",
-            "warning"
-        );
-
-        // ユーザーが選択した機器のみ接続する
-
-        bluetoothDevice =
-            await navigator.bluetooth.requestDevice({
-
-                acceptAllDevices: true,
-
-                optionalServices: optionalServices
-
-            });
-
-        $("deviceName").textContent =
-            bluetoothDevice.name || "名称なし";
-
-        $("deviceId").textContent =
-            bluetoothDevice.id || "取得不可";
-
-        $("serviceList").textContent =
-            "Service UUID確認ボタンを押してください。";
-
-        log(
-            "選択デバイス：" +
-            (bluetoothDevice.name || "名称なし")
-        );
-
-        bluetoothDevice.addEventListener(
-            "gattserverdisconnected",
-            onDisconnected
-        );
-
-        setStatus(
-            "connectionStatus",
-            "接続処理中",
-            "warning"
-        );
-
-        log("GATT接続を開始します。");
-
-        gattServer =
-            await bluetoothDevice.gatt.connect();
-
-        if (!gattServer.connected) {
-
-            throw new Error("GATT接続を確立できません。");
-
-        }
-
-        setStatus(
-            "connectionStatus", "接続成功", "success"
-        );
-
-        setStatus(
-            "gattStatus", "CONNECTED", "success"
-        );
-
-        $("connectionTime").textContent =
-            new Date().toLocaleString("ja-JP");
-
-        log("GATT接続成功", "SUCCESS");
-
-    } catch (error) {
-
-        if (bluetoothDevice?.gatt?.connected) {
-
-            bluetoothDevice.gatt.disconnect();
-
-        }
-
-        gattServer = null;
-
-        setStatus(
-            "connectionStatus", "接続失敗", "error"
-        );
-
-        setStatus(
-            "gattStatus", "DISCONNECTED", "error"
-        );
-
-        log(error.name + " : " + error.message, "ERROR");
-
-    } finally {
-
-        busy = false;
-        updateButtons();
-
-    }
-
 }
-
-// ----------------------------------
-// Characteristicの属性確認
-// ----------------------------------
-
-function getProperties(characteristic) {
-
-    const p = characteristic.properties;
-
-    const result = [];
-
-    if (p.read)
-        result.push("READ");
-
-    if (p.write)
-        result.push("WRITE");
-
-    if (p.writeWithoutResponse)
-        result.push("WRITE WITHOUT RESPONSE");
-
-    if (p.notify)
-        result.push("NOTIFY");
-
-    if (p.indicate)
-        result.push("INDICATE");
-
-    return result.join(" / ") || "NONE";
-
+async function connect(){
+if(busy||connected())return;
+busy=true;buttons();
+try{
+if(!navigator.bluetooth?.requestDevice)throw Error("Web Bluetooth APIがありません。Safariのbeacio設定とHTTPSを確認してください。");
+state("デバイス選択中");
+const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});
+if(!d)throw Error("機器が選択されませんでした");
+if(d.name&&!/carista/i.test(d.name)){
+if(!confirm(`選択機器は ${d.name} です。CARISTAとして接続しますか？`))throw Error("選択を中止しました");
 }
-
-// ----------------------------------
-// Service UUID確認
-// ----------------------------------
-
-async function scanServices() {
-
-    if (busy) return;
-
-    if (!bluetoothDevice?.gatt?.connected || !gattServer) {
-
-        log("先にBluetooth接続してください。", "WARN");
-        return;
-
-    }
-
-    busy = true;
-    updateButtons();
-
-    const serviceList = $("serviceList");
-
-    serviceList.textContent = "確認中...";
-
-    try {
-
-        log("BLEサービスの確認を開始します。");
-
-        const services =
-            await gattServer.getPrimaryServices();
-
-        serviceList.textContent = "";
-
-        log("アクセス可能なサービス数：" + services.length);
-
-        for (const service of services) {
-
-            const box = document.createElement("div");
-
-            box.className = "service";
-
-            box.textContent =
-                "SERVICE UUID\n" +
-                service.uuid + "\n\n";
-
-            box.style.whiteSpace = "pre-wrap";
-
-            log("SERVICE : " + service.uuid);
-
-            serviceList.appendChild(box);
-
-            try {
-
-                const characteristics =
-                    await service.getCharacteristics();
-
-                for (const characteristic of characteristics) {
-
-                    const properties =
-                        getProperties(characteristic);
-
-                    const text =
-                        "CHARACTERISTIC UUID\n" +
-                        characteristic.uuid + "\n" +
-                        "Properties : " + properties + "\n\n";
-
-                    box.textContent += text;
-
-                    log(
-                        "CHARACTERISTIC : " +
-                        characteristic.uuid
-                    );
-
-                    log("Properties : " + properties);
-
-                }
-
-            } catch (error) {
-
-                box.textContent +=
-                    "Characteristic取得失敗\n";
-
-                log(error.message, "WARN");
-
-            }
-
-        }
-
-        if (services.length === 0) {
-
-            serviceList.textContent =
-                "アクセス可能なサービスがありません。" +
-                "nRF ConnectでUUIDを確認し、" +
-                "追加Service UUID欄に入力して再接続してください。";
-
-            log(
-                "サービスが見つかりませんでした。",
-                "WARN"
-            );
-
-        }
-
-        log("サービス確認完了。");
-
-    } catch (error) {
-
-        serviceList.textContent =
-            "サービス取得失敗：" + error.message;
-
-        log(error.name + " : " + error.message, "ERROR");
-
-    } finally {
-
-        busy = false;
-        updateButtons();
-
-    }
-
+device=d;device.addEventListener("gattserverdisconnected",onDisconnect);
+$("device").textContent=d.name||"名称なし";
+state("GATT接続中");
+server=await d.gatt.connect();
+$("gatt").textContent="CONNECTED";
+const service=await server.getPrimaryService(SERVICE);
+rx=await service.getCharacteristic(RX);
+tx=await service.getCharacteristic(TX);
+rx.addEventListener("characteristicvaluechanged",receive);
+await rx.startNotifications();
+$("notify").textContent="有効";
+session++;buffer="";
+state("接続成功");log("CARISTA GATT接続・Notify開始成功","SUCCESS");
+}catch(e){
+log(`${e.name}: ${e.message}`,"ERROR");state("接続失敗");
+if(device?.gatt?.connected)device.gatt.disconnect();
+rx=null;tx=null;server=null;
+}finally{busy=false;buttons();}
 }
-
-// ----------------------------------
-// 切断処理
-// ----------------------------------
-
-function disconnectBluetooth() {
-
-    if (bluetoothDevice?.gatt?.connected) {
-
-        bluetoothDevice.gatt.disconnect();
-
-    }
-
-    onDisconnected();
-
+function disconnect(){
+if(device?.gatt?.connected)device.gatt.disconnect();
+else onDisconnect();
 }
-
-function onDisconnected() {
-
-    gattServer = null;
-
-    setStatus(
-        "connectionStatus", "未接続", "warning"
-    );
-
-    setStatus(
-        "gattStatus", "DISCONNECTED", "warning"
-    );
-
-    log("Bluetooth切断を確認しました。");
-
-    updateButtons();
-
+async function writeCommand(command){
+const bytes=encoder.encode(command+"\r");
+log("TX: "+command+" / HEX: "+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join(" ").toUpperCase());
+if(tx.properties.writeWithoutResponse&&tx.writeValueWithoutResponse){
+await tx.writeValueWithoutResponse(bytes);
+}else if(tx.properties.write&&tx.writeValueWithResponse){
+await tx.writeValueWithResponse(bytes);
+}else if(tx.writeValue){
+await tx.writeValue(bytes);
+}else throw Error("対応するGATT Write APIがありません");
 }
-
-// ----------------------------------
-// ログコピー
-// ----------------------------------
-
-async function copyLog() {
-
-    try {
-
-        await navigator.clipboard.writeText(
-            $("logArea").textContent
-        );
-
-        log("ログをコピーしました。", "SUCCESS");
-
-    } catch (error) {
-
-        log(
-            "コピー失敗。ログを手動で選択してください。",
-            "WARN"
-        );
-
-    }
-
-}
-
-// ----------------------------------
-// ログ保存
-// ----------------------------------
-
-function saveLog() {
-
-    const content = $("logArea").textContent;
-
-    const blob = new Blob(
-
-        ["\uFEFF", content],
-
-        { type: "text/plain;charset=utf-8" }
-
-    );
-
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-
-    const timestamp =
-        new Date().toISOString().replace(/[:.]/g, "-");
-
-    a.href = url;
-
-    a.download = "CARISTA_BLE_" + timestamp + ".txt";
-
-    document.body.appendChild(a);
-
-    a.click();
-
-    a.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-    log("ログの保存を要求しました。");
-
-}
-
-// ----------------------------------
-// ボタンイベント
-// ----------------------------------
-
-$("checkButton").addEventListener(
-    "click", checkEnvironment
-);
-
-$("connectButton").addEventListener(
-    "click", connectBluetooth
-);
-
-$("disconnectButton").addEventListener(
-    "click", disconnectBluetooth
-);
-
-$("scanButton").addEventListener(
-    "click", scanServices
-);
-
-$("copyButton").addEventListener(
-    "click", copyLog
-);
-
-$("saveButton").addEventListener(
-    "click", saveLog
-);
-
-$("clearButton").addEventListener("click", () => {
-
-    $("logArea").textContent = "";
-
-    log("ログを消去しました。");
-
+function issue(command){
+const cmd=command.trim().toUpperCase();
+if(!allowed.has(cmd)){log("許可されていないコマンド: "+cmd,"ERROR");return Promise.resolve();}
+const run=session;
+const job=async()=>{
+if(!connected()||run!==session)throw Error("接続がありません");
+const result=await new Promise(async(resolve,reject)=>{
+const p={data:"",resolve,reject,timer:null};pending=p;
+p.timer=setTimeout(()=>{if(pending===p){pending=null;reject(Error("応答タイムアウト（5秒）"));}},5000);
+try{await writeCommand(cmd)}catch(e){if(pending===p){pending=null;clearTimeout(p.timer);reject(e);}}
 });
-
-// ----------------------------------
-// 初期化
-// ----------------------------------
-
-log("CARISTA BLE TEST Ver.0.1 起動");
-
-log("対象：白色従来型CARISTA OBD2");
-
-log("車両制御コマンド送信機能：なし");
-
-updateButtons();
-
-checkEnvironment();
-
+log("応答 "+cmd+": "+JSON.stringify(result),"SUCCESS");
+records.push({time:new Date().toISOString(),command:cmd,response:result.replace(/[\r\n]+/g," ").trim()});
+parse(cmd,result);
+return result;
+};
+const task=queue.then(job);
+queue=task.catch(e=>{log(`${cmd}: ${e.message}`,"ERROR");});
+return task.catch(()=>null);
+}
+function parse(cmd,result){
+const clean=result.toUpperCase().replace(/SEARCHING\.*|BUS INIT\.*|STOPPED/g," ").replace(/[\r\n]/g," ");
+if(cmd==="ATRV"){
+const m=clean.match(/(\d+(?:\.\d+)?)\s*V/);
+if(m)$("voltage").textContent=Number(m[1]).toFixed(1);
+return;
+}
+const pid=cmd==="0105"?"05":cmd==="010C"?"0C":cmd==="0142"?"42":null;
+if(!pid)return;
+const hex=clean.replace(/[^0-9A-F]/g," ");
+const tokens=hex.trim().split(/\s+/).filter(t=>/^[0-9A-F]{2}$/.test(t));
+let pos=-1;
+for(let i=0;i<tokens.length-2;i++){if(tokens[i]==="41"&&tokens[i+1]===pid){pos=i+2;break;}}
+if(pos<0){log(cmd+" の標準PID応答を解析できません","WARN");return;}
+const A=parseInt(tokens[pos],16),B=tokens[pos+1]?parseInt(tokens[pos+1],16):0;
+if(cmd==="0105")$("coolant").textContent=String(A-40);
+if(cmd==="010C"&&tokens[pos+1])$("rpm").textContent=String((256*A+B)/4);
+if(cmd==="0142"&&tokens[pos+1])$("ecuVoltage").textContent=((256*A+B)/1000).toFixed(2);
+}
+async function initialize(){
+if(!connected())return;
+log("ELM327初期化開始");
+for(const c of ["ATI","ATE0","ATL0","ATS0","ATH0","ATSP0"]){
+if(!connected())break;
+await issue(c);
+}
+log("初期化シーケンス終了（各応答を確認してください）");
+}
+function download(filename,content,type){
+const blob=new Blob(["\uFEFF",content],{type});
+const url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$("connect").addEventListener("click",connect);
+$("disconnect").addEventListener("click",disconnect);
+$("initialize").addEventListener("click",initialize);
+$("send").addEventListener("click",()=>issue($("command").value));
+$("presets").addEventListener("click",e=>{const b=e.target.closest("button[data-command]");if(b)issue(b.dataset.command);});
+$("copy").addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(logLines.join("\n"));log("ログをコピーしました");}
+catch(e){log("コピー不可。ログ欄を長押しして選択してください","WARN");}
+});
+$("save").addEventListener("click",()=>download("carista_v02_log.txt",logLines.join("\n"),"text/plain;charset=utf-8"));
+$("csv").addEventListener("click",()=>{
+const esc=s=>'"'+String(s).replace(/"/g,'""')+'"';
+const lines=[["time","command","response"].map(esc).join(","),...records.map(r=>[r.time,r.command,r.response].map(esc).join(","))];
+download("carista_v02_data.csv",lines.join("\r\n"),"text/csv;charset=utf-8");
+});
+$("clear").addEventListener("click",()=>{logLines=[];$("log").textContent="";});
+$("api").textContent=navigator.bluetooth?.requestDevice?"利用可能":"非対応";
+log("CARISTA BLE TEST Ver.0.2 起動");
+log("通信サービス FFF0 / RX FFF1 / TX FFF2");
+log("読み取り専用コマンドのみ許可");
+buttons();
+})();
 </script>
-
 </body>
 </html>
