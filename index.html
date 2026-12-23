@@ -314,4 +314,2774 @@ footer{padding:18px 2px}
       <div>
         <label for="pCmd">コマンド</label>
         <input id="pCmd" maxlength="4"
- 
+               required placeholder="010F"
+               autocapitalize="characters">
+      </div>
+
+      <div>
+        <label for="pFormula">変換式</label>
+        <input id="pFormula" maxlength="80"
+               required value="A-40">
+      </div>
+
+      <div>
+        <label for="pUnit">単位</label>
+        <input id="pUnit" maxlength="12" value="℃">
+      </div>
+
+      <div>
+        <label for="pDigits">小数桁</label>
+        <select id="pDigits">
+          <option>0</option>
+          <option>1</option>
+          <option>2</option>
+          <option>3</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="pInterval">更新間隔</label>
+        <select id="pInterval">
+          <option value="250">250ms</option>
+          <option value="500">500ms</option>
+          <option value="1000">1秒</option>
+          <option value="2000" selected>2秒</option>
+          <option value="3000">3秒</option>
+          <option value="5000">5秒</option>
+          <option value="10000">10秒</option>
+        </select>
+      </div>
+
+    </div>
+
+    <p class="hint">
+      数式はA～D、数値、+ - * /、括弧に対応。
+      例：(256*A+B)/4
+    </p>
+
+    <label>
+      <input type="checkbox" id="pEnabled" checked>
+      計測対象
+    </label>
+
+    <label>
+      <input type="checkbox" id="pVisible" checked>
+      メーター表示
+    </label>
+
+    <div class="buttons">
+      <button class="primary" type="submit">
+        保存
+      </button>
+      <button type="button" id="cancelEdit">
+        編集キャンセル
+      </button>
+    </div>
+
+    <p class="hint" id="formMessage"></p>
+
+  </form>
+
+  <div class="buttons">
+    <button id="exportSettings">
+      PID設定JSON出力
+    </button>
+    <button id="importSettings">
+      PID設定JSON読込
+    </button>
+    <button id="resetSettings">
+      標準PIDに戻す
+    </button>
+  </div>
+
+  <input type="file" id="settingsFile"
+         accept=".json,application/json" hidden>
+
+</section>
+
+<!-- 04 ライブグラフ -->
+
+<section class="panel">
+  <h2>04. ライブグラフ</h2>
+  <select id="chartSelect"></select>
+  <canvas id="chart" width="900" height="220"></canvas>
+</section>
+
+<!-- 05 計測履歴 -->
+
+<section class="panel">
+  <h2>05. 保存済み計測履歴</h2>
+
+  <div class="buttons">
+    <button id="refreshHistory">履歴更新</button>
+    <button id="exportHistory">選択セッションCSV</button>
+    <button id="exportHistoryJson">選択セッションJSON</button>
+    <button id="deleteHistory" class="danger">
+      選択セッション削除
+    </button>
+  </div>
+
+  <label for="historySelect">保存セッション</label>
+
+  <select id="historySelect">
+    <option value="">なし</option>
+  </select>
+
+  <div class="row">
+    <span>開始・終了 / 記録数</span>
+    <span class="value" id="historyInfo">---</span>
+  </div>
+
+  <div class="row">
+    <span>欠損イベント</span>
+    <span class="value" id="gapInfo">---</span>
+  </div>
+
+  <label for="historyPid">履歴グラフの項目</label>
+
+  <select id="historyPid"></select>
+
+  <canvas id="historyChart"
+          width="900" height="220"></canvas>
+
+  <div id="historyStats" class="hint"></div>
+
+  <p class="hint">
+    計測履歴はiPhone内のIndexedDBに保存します。
+    Safariのサイトデータを削除すると履歴が失われる
+    可能性があります。
+    定期的にCSVやJSONをバックアップしてください。
+  </p>
+</section>
+
+<!-- 06 ログ -->
+
+<section class="panel">
+  <h2>06. 通信ログ・データ出力</h2>
+
+  <div class="buttons">
+    <button id="csv">今回の計測CSV</button>
+    <button id="copy">ログコピー</button>
+    <button id="saveLog">ログTXT保存</button>
+    <button id="clearLog">ログ消去</button>
+  </div>
+
+  <pre id="log" aria-live="polite"></pre>
+</section>
+
+<footer class="hint">
+  CARISTA OBD2 Dashboard Ver.0.6<br>
+  Safari + beacio / Windows Chrome・Edge<br>
+  読み取り専用・実車未検証
+</footer>
+
+</main>
+
+<script>
+"use strict";
+
+(() => {
+
+const $ = id => document.getElementById(id);
+
+// ========================================
+// Bluetooth設定
+// ========================================
+
+const SERVICE =
+  "0000fff0-0000-1000-8000-00805f9b34fb";
+
+const RX =
+  "0000fff1-0000-1000-8000-00805f9b34fb";
+
+const TX =
+  "0000fff2-0000-1000-8000-00805f9b34fb";
+
+const STORAGE_KEY = "carista_pid_v05";
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+// ========================================
+// 標準PID
+// ========================================
+
+const defaults = [
+
+  {
+    id:"rpm",
+    name:"エンジン回転数",
+    cmd:"010C",
+    formula:"(256*A+B)/4",
+    unit:"rpm",
+    digits:0,
+    interval:500,
+    enabled:true,
+    visible:true
+  },
+
+  {
+    id:"coolant",
+    name:"エンジン水温",
+    cmd:"0105",
+    formula:"A-40",
+    unit:"℃",
+    digits:0,
+    interval:2000,
+    enabled:true,
+    visible:true
+  },
+
+  {
+    id:"voltage",
+    name:"OBD端子電圧",
+    cmd:"ATRV",
+    formula:"A",
+    unit:"V",
+    digits:1,
+    interval:3000,
+    enabled:true,
+    visible:true
+  },
+
+  {
+    id:"ecuVoltage",
+    name:"ECU電圧",
+    cmd:"0142",
+    formula:"(256*A+B)/1000",
+    unit:"V",
+    digits:2,
+    interval:2000,
+    enabled:true,
+    visible:true
+  },
+
+  {
+    id:"speed",
+    name:"車速",
+    cmd:"010D",
+    formula:"A",
+    unit:"km/h",
+    digits:0,
+    interval:500,
+    enabled:true,
+    visible:true
+  },
+
+  {
+    id:"load",
+    name:"エンジン負荷率",
+    cmd:"0104",
+    formula:"A*100/255",
+    unit:"%",
+    digits:1,
+    interval:1000,
+    enabled:true,
+    visible:true
+  }
+
+];
+
+let definitions = defaults.map(d => ({...d}));
+let data = Object.create(null);
+
+let device = null;
+let server = null;
+let rx = null;
+let tx = null;
+let pending = null;
+
+let busy = false;
+let running = false;
+let initialized = false;
+let monitorTask = null;
+
+let session = 0;
+let success = 0;
+let errors = 0;
+let gaps = 0;
+let ecuErrors = 0;
+
+let logs = [];
+let records = [];
+
+let editingId = null;
+
+let db = null;
+let activeSession = null;
+
+let historyRows = [];
+let historySamples = [];
+let historyGaps = [];
+
+let writeQueue = Promise.resolve();
+let storageFault = false;
+
+const connected = () =>
+  Boolean(device?.gatt?.connected && rx && tx);
+
+// ========================================
+// ログ表示
+// ========================================
+
+function log(message,level="INFO") {
+
+  const line =
+    `[${new Date().toLocaleTimeString("ja-JP")}] ` +
+    `[${level}] ${message}`;
+
+  logs.push(line);
+
+  if(logs.length > 1500) {
+    logs.shift();
+  }
+
+  $("log").textContent = logs.join("\n");
+  $("log").scrollTop = $("log").scrollHeight;
+
+}
+
+function state(text) {
+  $("status").textContent = text;
+}
+
+function buttons() {
+
+  const c = connected();
+  const active = running || monitorTask !== null;
+
+  $("connect").disabled = busy || c || active;
+
+  $("initialize").disabled =
+    busy || !c || active;
+
+  $("start").disabled =
+    busy || !c || !initialized || active ||
+    !definitions.some(d => d.enabled);
+
+  $("stop").disabled = !running;
+
+  $("disconnect").disabled = busy || !c;
+
+  $("pidForm")
+    .querySelectorAll("input,select,button")
+    .forEach(e => e.disabled = busy || active);
+
+  $("importSettings").disabled = busy || active;
+  $("resetSettings").disabled = busy || active;
+  $("settingsFile").disabled = busy || active;
+
+}
+
+// ========================================
+// 数式計算
+// ========================================
+
+function calculate(expression,vars) {
+
+  const s = String(expression)
+    .replace(/\s+/g,"")
+    .toUpperCase();
+
+  if(!s || s.length > 80) {
+    throw Error("数式が不正です");
+  }
+
+  let i = 0;
+
+  function atom() {
+
+    if(s[i] === "+") {
+      i++;
+      return atom();
+    }
+
+    if(s[i] === "-") {
+      i++;
+      return -atom();
+    }
+
+    if(s[i] === "(") {
+
+      i++;
+
+      const value = expr();
+
+      if(s[i++] !== ")") {
+        throw Error("括弧エラー");
+      }
+
+      return value;
+    }
+
+    if(/[ABCD]/.test(s[i] || "")) {
+
+      const key = s[i++];
+
+      if(!Number.isFinite(vars[key])) {
+        throw Error("バイト不足: " + key);
+      }
+
+      return vars[key];
+
+    }
+
+    const match = s.slice(i)
+      .match(/^(?:\d+(?:\.\d*)?|\.\d+)/);
+
+    if(!match) {
+      throw Error("数式構文エラー");
+    }
+
+    i += match[0].length;
+
+    return Number(match[0]);
+
+  }
+
+  function term() {
+
+    let value = atom();
+
+    while(s[i] === "*" || s[i] === "/") {
+
+      const op = s[i++];
+      const n = atom();
+
+      value = op === "*" ? value*n : value/n;
+
+    }
+
+    return value;
+
+  }
+
+  function expr() {
+
+    let value = term();
+
+    while(s[i] === "+" || s[i] === "-") {
+
+      const op = s[i++];
+      const n = term();
+
+      value = op === "+" ? value+n : value-n;
+
+    }
+
+    return value;
+
+  }
+
+  const result = expr();
+
+  if(i !== s.length || !Number.isFinite(result)) {
+    throw Error("数式結果が不正です");
+  }
+
+  return result;
+
+}
+
+// ========================================
+// PID設定検証
+// ========================================
+
+function validate(input) {
+
+  const d = {...input};
+
+  if(
+    typeof d.id !== "string" ||
+    !/^[a-zA-Z0-9_-]{1,40}$/.test(d.id)
+  ) {
+    throw Error("PID ID不正");
+  }
+
+  if(
+    typeof d.name !== "string" ||
+    !d.name.trim() ||
+    d.name.length > 40
+  ) {
+    throw Error("名称不正");
+  }
+
+  d.cmd = String(d.cmd || "")
+    .toUpperCase()
+    .trim();
+
+  if(
+    d.cmd !== "ATRV" &&
+    !/^01[0-9A-F]{2}$/.test(d.cmd)
+  ) {
+    throw Error("01xxまたはATRVのみ登録可能");
+  }
+
+  if(
+    typeof d.formula !== "string" ||
+    !/^[ABCD0-9+\-*/().\s]+$/i.test(d.formula)
+  ) {
+    throw Error("数式文字不正");
+  }
+
+  calculate(d.formula,{
+    A:10,B:20,C:30,D:40
+  });
+
+  if(
+    typeof d.unit !== "string" ||
+    d.unit.length > 12
+  ) {
+    throw Error("単位不正");
+  }
+
+  d.digits = Number(d.digits);
+  d.interval = Number(d.interval);
+
+  if(
+    !Number.isInteger(d.digits) ||
+    d.digits < 0 ||
+    d.digits > 3 ||
+    ![250,500,1000,2000,3000,5000,10000]
+      .includes(d.interval)
+  ) {
+    throw Error("小数桁・間隔不正");
+  }
+
+  d.enabled = d.enabled === true;
+  d.visible = d.visible === true;
+
+  return d;
+
+}
+
+// ========================================
+// PID設定の保存・読込
+// ========================================
+
+function loadSettings() {
+
+  try {
+
+    const saved =
+      localStorage.getItem(STORAGE_KEY);
+
+    if(!saved) return;
+
+    const parsed = JSON.parse(saved);
+
+    if(
+      !Array.isArray(parsed) ||
+      parsed.length > 100
+    ) {
+      throw Error("PID設定件数不正");
+    }
+
+    const checked = parsed.map(validate);
+
+    if(
+      new Set(checked.map(d => d.id)).size
+      !== checked.length
+    ) {
+      throw Error("ID重複");
+    }
+
+    definitions = checked;
+
+    log("Ver.0.5のPID設定を読み込みました");
+
+  } catch(e) {
+
+    log("PID設定読込失敗: "+e.message,"WARN");
+
+  }
+
+}
+
+function saveSettings() {
+
+  try {
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(definitions)
+    );
+
+  } catch(e) {
+
+    log("設定保存失敗: "+e.message,"WARN");
+
+  }
+
+}
+
+// ========================================
+// 計測データ初期化
+// ========================================
+
+function ensureData() {
+
+  for(const d of definitions) {
+
+    if(!data[d.id]) {
+
+      data[d.id] = {
+        value:null,
+        min:null,
+        max:null,
+        history:[],
+        nextDue:0,
+        lastAt:null
+      };
+
+    }
+
+  }
+
+  for(const id of Object.keys(data)) {
+
+    if(!definitions.some(d => d.id === id)) {
+      delete data[id];
+    }
+
+  }
+
+}
+
+// ========================================
+// メーター描画
+// ========================================
+
+function render() {
+
+  ensureData();
+
+  $("metrics").textContent = "";
+
+  for(const d of definitions.filter(x => x.visible)) {
+
+    const v = data[d.id];
+
+    const card = document.createElement("div");
+    card.className = "metric";
+
+    const label = document.createElement("span");
+    const number = document.createElement("strong");
+    const unit = document.createElement("span");
+    const stats = document.createElement("small");
+
+    label.textContent = d.name;
+
+    number.textContent =
+      v.value === null
+        ? "---"
+        : v.value.toFixed(d.digits);
+
+    unit.textContent = d.unit;
+
+    stats.textContent =
+      "MIN " +
+      (v.min === null ? "---" : v.min.toFixed(d.digits)) +
+      " / MAX " +
+      (v.max === null ? "---" : v.max.toFixed(d.digits));
+
+    card.append(
+      label,
+      number,
+      unit,
+      document.createElement("br"),
+      stats
+    );
+
+    $("metrics").appendChild(card);
+
+  }
+
+  $("counts").textContent =
+    success + " / " + errors + " / " + gaps;
+
+  drawLive();
+
+}
+
+// ========================================
+// グラフ
+// ========================================
+
+function chart(canvas,arr,d) {
+
+  const ctx = canvas.getContext("2d");
+
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.clearRect(0,0,w,h);
+
+  if(!arr.length) return;
+
+  let lo = Infinity;
+  let hi = -Infinity;
+
+  for(const p of arr) {
+    lo = Math.min(lo,p.v);
+    hi = Math.max(hi,p.v);
+  }
+
+  const pad = Math.max((hi-lo)*0.15,1);
+
+  const ymin = lo-pad;
+  const ymax = hi+pad;
+
+  const t0 = arr[0].t;
+  const t1 = arr[arr.length-1].t;
+
+  ctx.font = "12px system-ui";
+
+  for(let i=0;i<5;i++) {
+
+    const y = 12+i*(h-32)/4;
+
+    ctx.strokeStyle = "#34475d";
+
+    ctx.beginPath();
+    ctx.moveTo(60,y);
+    ctx.lineTo(w-12,y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#9fb2c7";
+
+    ctx.fillText(
+      (ymax-(ymax-ymin)*i/4)
+        .toFixed(Math.min(d?.digits || 0,2)),
+      4,y+4
+    );
+
+  }
+
+  ctx.strokeStyle = "#67d9f5";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+
+  arr.forEach((p,i) => {
+
+    const fraction =
+      t1 === t0
+        ? i/Math.max(1,arr.length-1)
+        : (p.t-t0)/(t1-t0);
+
+    const x = 60+fraction*(w-75);
+
+    const y =
+      12+(ymax-p.v)/(ymax-ymin)*(h-32);
+
+    if(i === 0) {
+      ctx.moveTo(x,y);
+    } else {
+      ctx.lineTo(x,y);
+    }
+
+  });
+
+  ctx.stroke();
+
+}
+
+function drawLive() {
+
+  const id = $("chartSelect").value;
+
+  chart(
+    $("chart"),
+    data[id]?.history || [],
+    definitions.find(d => d.id === id)
+  );
+
+}
+
+function chartOptions() {
+
+  const previous = $("chartSelect").value;
+
+  $("chartSelect").textContent = "";
+
+  for(const d of definitions) {
+
+    const option = document.createElement("option");
+
+    option.value = d.id;
+    option.textContent = d.name;
+
+    $("chartSelect").append(option);
+
+  }
+
+  if(definitions.some(d => d.id === previous)) {
+    $("chartSelect").value = previous;
+  }
+
+  drawLive();
+
+}
+
+// ========================================
+// PID一覧
+// ========================================
+
+function pidList() {
+
+  const area = $("pidList");
+
+  area.textContent = "";
+
+  for(const d of definitions) {
+
+    const row = document.createElement("div");
+    row.className = "pidrow";
+
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    const detail = document.createElement("small");
+
+    title.textContent = d.name+" ["+d.cmd+"]";
+
+    detail.textContent =
+      d.formula+" / "+d.interval+"ms / "+
+      (d.enabled ? "計測ON" : "計測OFF")+" / "+
+      (d.visible ? "表示ON" : "表示OFF");
+
+    info.append(title,detail);
+
+    const edit = document.createElement("button");
+    const del = document.createElement("button");
+
+    edit.textContent = "編集";
+    del.textContent = "削除";
+
+    edit.disabled = del.disabled =
+      busy || running || monitorTask !== null;
+
+    edit.onclick = () => editPid(d.id);
+
+    del.onclick = () => {
+
+      if(busy || running || monitorTask) return;
+
+      if(confirm(d.name+"を削除しますか？")) {
+
+        definitions =
+          definitions.filter(x => x.id !== d.id);
+
+        if(editingId === d.id) resetForm();
+
+        apply();
+
+        log("PID削除 "+d.name);
+
+      }
+
+    };
+
+    row.append(info,edit,del);
+    area.append(row);
+
+  }
+
+}
+
+function apply() {
+
+  ensureData();
+  pidList();
+  chartOptions();
+  render();
+  buttons();
+  saveSettings();
+
+}
+
+function resetForm() {
+
+  editingId = null;
+
+  $("pidForm").reset();
+  $("pFormula").value = "A-40";
+  $("pUnit").value = "℃";
+  $("formTitle").textContent = "PIDを追加";
+  $("formMessage").textContent = "";
+
+}
+
+function editPid(id) {
+
+  if(busy || running || monitorTask) return;
+
+  const d = definitions.find(x => x.id === id);
+
+  if(!d) return;
+
+  editingId = id;
+
+  $("pName").value = d.name;
+  $("pCmd").value = d.cmd;
+  $("pFormula").value = d.formula;
+  $("pUnit").value = d.unit;
+  $("pDigits").value = d.digits;
+  $("pInterval").value = d.interval;
+  $("pEnabled").checked = d.enabled;
+  $("pVisible").checked = d.visible;
+
+  $("formTitle").textContent = "PID編集";
+
+  $("pidForm").scrollIntoView({
+    block:"start",
+    behavior:"smooth"
+  });
+
+}
+
+$("pidForm").onsubmit = event => {
+
+  event.preventDefault();
+
+  if(busy || running || monitorTask) return;
+
+  try {
+
+    const id =
+      editingId || "custom_"+Date.now().toString(36);
+
+    const d = validate({
+
+      id,
+      name:$("pName").value.trim(),
+      cmd:$("pCmd").value,
+      formula:$("pFormula").value,
+      unit:$("pUnit").value,
+      digits:$("pDigits").value,
+      interval:$("pInterval").value,
+      enabled:$("pEnabled").checked,
+      visible:$("pVisible").checked
+
+    });
+
+    if(editingId) {
+
+      const i =
+        definitions.findIndex(x => x.id === id);
+
+      if(i < 0) throw Error("編集対象がありません");
+
+      definitions[i] = d;
+
+      delete data[id];
+
+    } else {
+
+      if(definitions.length >= 100) {
+        throw Error("登録上限100件");
+      }
+
+      definitions.push(d);
+
+    }
+
+    apply();
+    resetForm();
+
+    log("PID保存 "+d.name+" / "+d.cmd,"SUCCESS");
+
+  } catch(e) {
+
+    $("formMessage").textContent = e.message;
+
+    log(e.message,"ERROR");
+
+  }
+
+};
+
+$("cancelEdit").onclick = resetForm;
+
+// ========================================
+// PID応答解析
+// ========================================
+
+function parsePid(d,result) {
+
+  const upper = result.toUpperCase();
+
+  if(
+    /UNABLE TO CONNECT|NO DATA|ERROR|STOPPED|\?/
+      .test(upper)
+  ) {
+    return null;
+  }
+
+  const lines = upper
+    .split(/[\r\n]+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  if(d.cmd === "ATRV") {
+
+    const m = lines.join(" ")
+      .match(/(\d+(?:\.\d+)?)\s*V/);
+
+    if(!m) return null;
+
+    return calculate(d.formula,{
+      A:Number(m[1]),
+      B:0,C:0,D:0
+    });
+
+  }
+
+  const prefix = "41"+d.cmd.slice(2);
+
+  for(const line of lines) {
+
+    const hex = line.replace(/\s+/g,"");
+
+    if(
+      !/^[0-9A-F]+$/.test(hex) ||
+      !hex.startsWith(prefix)
+    ) {
+      continue;
+    }
+
+    const p = hex.slice(prefix.length);
+
+    if(p.length < 2 || p.length%2) {
+      continue;
+    }
+
+    const values = [];
+
+    for(let i=0;i<Math.min(p.length,8);i+=2) {
+
+      values.push(
+        parseInt(p.slice(i,i+2),16)
+      );
+
+    }
+
+    try {
+
+      return calculate(d.formula,{
+
+        A:values[0],
+        B:values[1],
+        C:values[2],
+        D:values[3]
+
+      });
+
+    } catch(e) {
+
+      log(d.name+" 数式エラー: "+e.message,"WARN");
+
+      return null;
+
+    }
+
+  }
+
+  return null;
+
+}
+
+// ========================================
+// Bluetooth通信
+// ========================================
+
+function cancelPending(reason) {
+
+  if(!pending) return;
+
+  const p = pending;
+
+  pending = null;
+
+  clearTimeout(p.timer);
+
+  p.reject(Error(reason));
+
+}
+
+function disconnected() {
+
+  running = false;
+  initialized = false;
+  session++;
+
+  cancelPending("Bluetooth切断");
+
+  rx = null;
+  tx = null;
+  server = null;
+
+  state("未接続");
+
+  $("communication").textContent = "切断";
+
+  log("Bluetooth切断","WARN");
+
+  buttons();
+
+}
+
+function receive(event) {
+
+  const v = event.target.value;
+
+  const text = decoder.decode(
+
+    new Uint8Array(
+      v.buffer,
+      v.byteOffset,
+      v.byteLength
+    )
+
+  );
+
+  if(!pending) return;
+
+  pending.data += text;
+
+  if(pending.data.length > 8192) {
+
+    cancelPending("受信サイズ超過");
+
+    running = false;
+    initialized = false;
+
+    return;
+
+  }
+
+  if(pending.data.includes(">")) {
+
+    const p = pending;
+
+    pending = null;
+
+    clearTimeout(p.timer);
+
+    p.resolve(
+      p.data.slice(0,p.data.indexOf(">"))
+    );
+
+  }
+
+}
+
+async function connect() {
+
+  if(busy || connected() || monitorTask) return;
+
+  busy = true;
+  buttons();
+
+  try {
+
+    if(!navigator.bluetooth?.requestDevice) {
+
+      throw Error(
+        "Web Bluetooth APIがありません。" +
+        "beacioとHTTPSを確認してください"
+      );
+
+    }
+
+    state("デバイス選択中");
+
+    const d = await navigator.bluetooth.requestDevice({
+
+      acceptAllDevices:true,
+      optionalServices:[SERVICE]
+
+    });
+
+    if(
+      d.name &&
+      !/carista/i.test(d.name) &&
+      !confirm("選択機器 "+d.name+" に接続しますか？")
+    ) {
+      throw Error("選択中止");
+    }
+
+    if(device) {
+
+      device.removeEventListener(
+        "gattserverdisconnected",
+        disconnected
+      );
+
+    }
+
+    device = d;
+
+    device.addEventListener(
+      "gattserverdisconnected",
+      disconnected
+    );
+
+    $("device").textContent =
+      d.name || "名称なし";
+
+    state("接続中");
+
+    server = await d.gatt.connect();
+
+    const service =
+      await server.getPrimaryService(SERVICE);
+
+    rx = await service.getCharacteristic(RX);
+    tx = await service.getCharacteristic(TX);
+
+    rx.addEventListener(
+      "characteristicvaluechanged",
+      receive
+    );
+
+    await rx.startNotifications();
+
+    session++;
+
+    initialized = false;
+
+    state("接続成功");
+
+    $("communication").textContent = "初期化待ち";
+
+    log("CARISTA接続・Notify有効","SUCCESS");
+
+  } catch(e) {
+
+    log(e.name+": "+e.message,"ERROR");
+
+    state("接続失敗");
+
+    if(device?.gatt?.connected) {
+      device.gatt.disconnect();
+    }
+
+    rx = null;
+    tx = null;
+    server = null;
+
+  } finally {
+
+    busy = false;
+    buttons();
+
+  }
+
+}
+
+function disconnect() {
+
+  running = false;
+
+  if(device?.gatt?.connected) {
+
+    device.gatt.disconnect();
+
+  } else {
+
+    disconnected();
+
+  }
+
+}
+
+// ========================================
+// コマンド送信
+// ========================================
+
+async function issue(cmd) {
+
+  const initCommands = [
+    "ATI","ATE0","ATL0","ATS0","ATH0","ATSP0"
+  ];
+
+  if(
+    !initCommands.includes(cmd) &&
+    cmd !== "ATRV" &&
+    !/^01[0-9A-F]{2}$/.test(cmd)
+  ) {
+    throw Error("許可されていないコマンド");
+  }
+
+  if(!connected() || pending) {
+    throw Error("未接続または通信中");
+  }
+
+  const run = session;
+  const startTime = performance.now();
+
+  const result = await new Promise((resolve,reject) => {
+
+    const p = {
+      data:"",
+      resolve,
+      reject,
+      timer:null
+    };
+
+    pending = p;
+
+    p.timer = setTimeout(() => {
+
+      if(pending === p) {
+
+        pending = null;
+
+        running = false;
+        initialized = false;
+
+        reject(Error("応答タイムアウト"));
+
+        if(device?.gatt?.connected) {
+          device.gatt.disconnect();
+        }
+
+      }
+
+    },6000);
+
+    (async () => {
+
+      try {
+
+        const bytes = encoder.encode(cmd+"\r");
+
+        log("TX: "+cmd);
+
+        if(
+          tx.properties.writeWithoutResponse &&
+          tx.writeValueWithoutResponse
+        ) {
+
+          await tx.writeValueWithoutResponse(bytes);
+
+        } else if(
+          tx.properties.write &&
+          tx.writeValueWithResponse
+        ) {
+
+          await tx.writeValueWithResponse(bytes);
+
+        } else if(tx.writeValue) {
+
+          await tx.writeValue(bytes);
+
+        } else {
+
+          throw Error("GATT書込不可");
+
+        }
+
+      } catch(e) {
+
+        if(pending === p) {
+
+          pending = null;
+
+          clearTimeout(p.timer);
+
+          running = false;
+          initialized = false;
+
+          reject(e);
+
+          if(device?.gatt?.connected) {
+            device.gatt.disconnect();
+          }
+
+        }
+
+      }
+
+    })();
+
+  });
+
+  if(run !== session) {
+    throw Error("セッション変更");
+  }
+
+  return {
+    result,
+    ms:performance.now()-startTime
+  };
+
+}
+
+// ========================================
+// ELM327初期化
+// ========================================
+
+async function initialize() {
+
+  if(!connected() || busy || monitorTask) return;
+
+  busy = true;
+  initialized = false;
+  buttons();
+
+  $("communication").textContent = "初期化中";
+
+  try {
+
+    for(const cmd of [
+      "ATI","ATE0","ATL0","ATS0","ATH0","ATSP0"
+    ]) {
+
+      const {result} = await issue(cmd);
+
+      if(
+        /UNABLE TO CONNECT|ERROR|\?/
+          .test(result.toUpperCase()) ||
+        (
+          cmd !== "ATI" &&
+          !/\bOK\b/i.test(result)
+        )
+      ) {
+        throw Error(cmd+" 初期化失敗");
+      }
+
+    }
+
+    initialized = true;
+
+    $("communication").textContent = "計測待機";
+
+    log("ELM327初期化完了","SUCCESS");
+
+  } catch(e) {
+
+    $("communication").textContent = "初期化失敗";
+
+    log(e.message,"ERROR");
+
+  } finally {
+
+    busy = false;
+
+    buttons();
+
+  }
+
+}
+
+// ========================================
+// IndexedDB
+// ========================================
+
+function openDB() {
+
+  return new Promise((resolve,reject) => {
+
+    const request =
+      indexedDB.open("carista_telemetry_v06",1);
+
+    request.onupgradeneeded = () => {
+
+      const database = request.result;
+
+      if(!database.objectStoreNames.contains("sessions")) {
+
+        database.createObjectStore(
+          "sessions",
+          {keyPath:"id"}
+        );
+
+      }
+
+      if(!database.objectStoreNames.contains("samples")) {
+
+        const store = database.createObjectStore(
+
+          "samples",
+
+          {
+            keyPath:"key",
+            autoIncrement:true
+          }
+
+        );
+
+        store.createIndex("session","sessionId");
+
+      }
+
+      if(!database.objectStoreNames.contains("gaps")) {
+
+        const store = database.createObjectStore(
+
+          "gaps",
+
+          {
+            keyPath:"key",
+            autoIncrement:true
+          }
+
+        );
+
+        store.createIndex("session","sessionId");
+
+      }
+
+    };
+
+    request.onsuccess = () => resolve(request.result);
+
+    request.onerror = () => reject(request.error);
+
+    request.onblocked = () =>
+      reject(Error("IndexedDBがブロックされています"));
+
+  });
+
+}
+
+function transaction(store,mode,operation) {
+
+  return new Promise((resolve,reject) => {
+
+    if(!db) {
+
+      reject(Error("IndexedDB利用不可"));
+
+      return;
+
+    }
+
+    const tr = db.transaction(store,mode);
+    const os = tr.objectStore(store);
+
+    let value;
+
+    try {
+
+      const request = operation(os);
+
+      if(request) {
+
+        request.onsuccess = () => {
+          value = request.result;
+        };
+
+        request.onerror = () =>
+          reject(request.error);
+
+      }
+
+    } catch(e) {
+
+      reject(e);
+      return;
+
+    }
+
+    tr.oncomplete = () => resolve(value);
+
+    tr.onerror = () => reject(
+      tr.error || Error("保存エラー")
+    );
+
+    tr.onabort = () => reject(
+      tr.error || Error("保存中断")
+    );
+
+  });
+
+}
+
+function enqueue(store,operation) {
+
+  writeQueue = writeQueue
+
+    .then(() =>
+      transaction(store,"readwrite",operation)
+    )
+
+    .catch(e => {
+
+      storageFault = true;
+
+      $("storage").textContent = "保存エラー";
+
+      log("履歴保存失敗: "+e.message,"ERROR");
+
+      running = false;
+
+    });
+
+  return writeQueue;
+
+}
+
+// ========================================
+// セッション開始
+// ========================================
+
+async function createSession() {
+
+  if(!db) {
+    throw Error("IndexedDBを利用できません");
+  }
+
+  const id =
+    Date.now()+"_"+
+    Math.random().toString(36).slice(2,8);
+
+  const s = {
+
+    id,
+
+    start:new Date().toISOString(),
+
+    end:null,
+
+    status:"recording",
+
+    count:0,
+
+    gaps:0,
+
+    pids:definitions.map(d => ({...d}))
+
+  };
+
+  await transaction(
+    "sessions",
+    "readwrite",
+    os => os.put(s)
+  );
+
+  activeSession = s;
+
+  $("currentSession").textContent =
+    new Date(s.start).toLocaleString("ja-JP");
+
+  return s;
+
+}
+
+// ========================================
+// セッション終了
+// ========================================
+
+async function finishSession() {
+
+  if(!activeSession) return;
+
+  const s = activeSession;
+
+  s.end = new Date().toISOString();
+
+  await writeQueue;
+
+  s.status =
+    storageFault ? "storage_error" : "ended";
+
+  try {
+
+    await transaction(
+      "sessions",
+      "readwrite",
+      os => os.put(s)
+    );
+
+    log("セッション保存完了: "+s.count+"件","SUCCESS");
+
+  } catch(e) {
+
+    log("セッション終了保存失敗: "+e.message,"ERROR");
+
+  }
+
+  activeSession = null;
+
+  $("currentSession").textContent = "なし";
+
+  await refreshHistory();
+
+}
+
+// ========================================
+// 計測データ記録
+// ========================================
+
+function recordSample(d,value) {
+
+  const now = Date.now();
+  const v = data[d.id];
+
+  v.value = value;
+
+  v.min =
+    v.min === null
+      ? value
+      : Math.min(v.min,value);
+
+  v.max =
+    v.max === null
+      ? value
+      : Math.max(v.max,value);
+
+  v.lastAt = now;
+
+  v.history.push({
+    t:now,
+    v:value
+  });
+
+  if(v.history.length > 120) {
+
+    v.history.shift();
+
+  }
+
+  const row = {
+
+    sessionId:activeSession?.id || "",
+
+    time:new Date(now).toISOString(),
+
+    id:d.id,
+
+    name:d.name,
+
+    unit:d.unit,
+
+    value
+
+  };
+
+  records.push(row);
+
+  if(records.length > 20000) {
+    records.shift();
+  }
+
+  if(activeSession) {
+
+    activeSession.count++;
+
+    enqueue(
+      "samples",
+      os => os.add(row)
+    );
+
+  }
+
+  render();
+
+}
+
+// ========================================
+// データ欠損記録
+// ========================================
+
+function recordGap(d,elapsed) {
+
+  gaps++;
+
+  const row = {
+
+    sessionId:activeSession?.id || "",
+
+    time:new Date().toISOString(),
+
+    id:d.id,
+
+    elapsedMs:Math.round(elapsed),
+
+    expectedMs:d.interval
+
+  };
+
+  if(activeSession) {
+
+    activeSession.gaps++;
+
+    enqueue(
+      "gaps",
+      os => os.add(row)
+    );
+
+  }
+
+  log(
+
+    "欠損 "+d.name+
+    ": "+Math.round(elapsed)+"ms"+
+    " (目標 "+d.interval+"ms)",
+
+    "WARN"
+
+  );
+
+}
+
+// ========================================
+// リアルタイム計測
+// ========================================
+
+const sleep = ms =>
+  new Promise(resolve => setTimeout(resolve,ms));
+
+async function monitor(run) {
+
+  try {
+
+    while(
+      running &&
+      connected() &&
+      run === session
+    ) {
+
+      const active =
+        definitions.filter(d => d.enabled);
+
+      if(!active.length) break;
+
+      const now = Date.now();
+
+      const due = active
+
+        .filter(d => data[d.id].nextDue <= now)
+
+        .sort((a,b) =>
+          data[a.id].nextDue-data[b.id].nextDue
+        );
+
+      if(!due.length) {
+
+        const next = Math.min(
+          ...active.map(d => data[d.id].nextDue)
+        );
+
+        await sleep(
+          Math.max(20,Math.min(100,next-now))
+        );
+
+        continue;
+
+      }
+
+      const d = due[0];
+
+      if(!running || run !== session) break;
+
+      data[d.id].nextDue =
+        Date.now()+d.interval;
+
+      try {
+
+        $("communication").textContent =
+          "取得中: "+d.name;
+
+        const {result} = await issue(d.cmd);
+
+        if(/UNABLE TO CONNECT/i.test(result)) {
+
+          errors++;
+          ecuErrors++;
+
+          log(d.cmd+" ECU接続失敗","WARN");
+
+          if(ecuErrors >= 3) {
+
+            running = false;
+
+            state("要確認");
+
+            log("ECU接続失敗3回、停止","ERROR");
+
+          }
+
+        } else {
+
+          const value = parsePid(d,result);
+
+          if(value === null) {
+
+            errors++;
+
+            log(
+              d.cmd+" 解析不可: "+
+              JSON.stringify(result),
+              "WARN"
+            );
+
+          } else {
+
+            success++;
+
+            if(d.cmd !== "ATRV") {
+              ecuErrors = 0;
+            }
+
+            const previous =
+              data[d.id].lastAt;
+
+            if(
+              previous &&
+              Date.now()-previous >
+                Math.max(
+                  d.interval*4,
+                  d.interval+5000
+                )
+            ) {
+
+              recordGap(
+                d,
+                Date.now()-previous
+              );
+
+            }
+
+            recordSample(d,value);
+
+          }
+
+        }
+
+      } catch(e) {
+
+        errors++;
+
+        log(d.cmd+": "+e.message,"ERROR");
+
+        if(!connected()) {
+          running = false;
+        }
+
+      }
+
+      render();
+
+    }
+
+  } finally {
+
+    running = false;
+
+    $("communication").textContent =
+      connected() ? "保存処理中" : "切断";
+
+    try {
+
+      await finishSession();
+
+    } catch(e) {
+
+      log("履歴終了処理: "+e.message,"ERROR");
+
+    } finally {
+
+      monitorTask = null;
+
+      $("communication").textContent =
+        connected() ? "停止" : "切断";
+
+      if(
+        connected() &&
+        $("status").textContent !== "要確認"
+      ) {
+        state("接続済み");
+      }
+
+      buttons();
+      pidList();
+
+      log("計測ループ終了");
+
+    }
+
+  }
+
+}
+
+async function start() {
+
+  if(
+    !connected() ||
+    !initialized ||
+    busy ||
+    running ||
+    monitorTask
+  ) {
+    return;
+  }
+
+  busy = true;
+  storageFault = false;
+
+  buttons();
+
+  try {
+
+    await createSession();
+
+    if(!connected()) {
+
+      await finishSession();
+
+      return;
+
+    }
+
+    data = Object.create(null);
+
+    ensureData();
+
+    success = 0;
+    errors = 0;
+    gaps = 0;
+    ecuErrors = 0;
+    records = [];
+
+    for(const d of definitions) {
+
+      data[d.id].nextDue = Date.now();
+
+      data[d.id].lastAt = null;
+
+    }
+
+    running = true;
+
+    state("計測中");
+
+    monitorTask = monitor(session);
+
+    log("計測開始","SUCCESS");
+
+  } catch(e) {
+
+    log("保存開始失敗: "+e.message,"ERROR");
+
+  } finally {
+
+    busy = false;
+
+    buttons();
+    pidList();
+
+  }
+
+}
+
+function stop() {
+
+  if(!running) return;
+
+  running = false;
+
+  state("停止処理中");
+
+  log("計測停止要求。次のコマンド送信を禁止");
+
+  buttons();
+
+}
+
+// ========================================
+// 履歴データ取得
+// ========================================
+
+function getAllBySession(store,id) {
+
+  return new Promise((resolve,reject) => {
+
+    const tr = db.transaction(store,"readonly");
+
+    const request = tr
+      .objectStore(store)
+      .index("session")
+      .getAll(id);
+
+    request.onsuccess = () =>
+      resolve(request.result);
+
+    request.onerror = () =>
+      reject(request.error);
+
+  });
+
+}
+
+async function refreshHistory() {
+
+  if(!db) return;
+
+  await writeQueue;
+
+  historyRows = await transaction(
+
+    "sessions",
+
+    "readonly",
+
+    os => os.getAll()
+
+  );
+
+  historyRows.sort(
+    (a,b) => b.start.localeCompare(a.start)
+  );
+
+  const previous = $("historySelect").value;
+
+  $("historySelect").textContent = "";
+
+  const blank = document.createElement("option");
+
+  blank.value = "";
+  blank.textContent = "セッションを選択";
+
+  $("historySelect").append(blank);
+
+  for(const s of historyRows) {
+
+    const option = document.createElement("option");
+
+    option.value = s.id;
+
+    option.textContent =
+
+      new Date(s.start).toLocaleString("ja-JP")+
+
+      " ("+s.count+"件"+
+
+      (s.status === "recording" ? " / 未終了" : "")+
+
+      ")";
+
+    $("historySelect").append(option);
+
+  }
+
+  if(historyRows.some(s => s.id === previous)) {
+
+    $("historySelect").value = previous;
+
+  } else if(historyRows.length) {
+
+    $("historySelect").value = historyRows[0].id;
+
+  }
+
+  await loadHistory();
+
+}
+
+// ========================================
+// 履歴選択
+// ========================================
+
+async function loadHistory() {
+
+  const id = $("historySelect").value;
+
+  const s = historyRows.find(x => x.id === id);
+
+  historySamples = [];
+  historyGaps = [];
+
+  $("historyPid").textContent = "";
+
+  if(!s) {
+
+    $("historyInfo").textContent = "---";
+    $("gapInfo").textContent = "---";
+    $("historyStats").textContent = "";
+
+    chart($("historyChart"),[],null);
+
+    return;
+
+  }
+
+  const samples = await getAllBySession("samples",id);
+
+  const gapRows = await getAllBySession("gaps",id);
+
+  if($("historySelect").value !== id) return;
+
+  historySamples = samples;
+  historyGaps = gapRows;
+
+  $("historyInfo").textContent =
+
+    new Date(s.start).toLocaleString("ja-JP")+
+
+    " ～ "+
+
+    (
+      s.end
+        ? new Date(s.end).toLocaleString("ja-JP")
+        : "未終了"
+    )+
+
+    " / "+historySamples.length+"件";
+
+  $("gapInfo").textContent =
+    historyGaps.length+"件";
+
+  const ids =
+    [...new Set(historySamples.map(x => x.id))];
+
+  for(const pid of ids) {
+
+    const option = document.createElement("option");
+
+    option.value = pid;
+
+    option.textContent =
+      historySamples.find(x => x.id === pid).name;
+
+    $("historyPid").append(option);
+
+  }
+
+  drawHistory();
+
+}
+
+// ========================================
+// 履歴グラフ・統計
+// ========================================
+
+function drawHistory() {
+
+  const id = $("historyPid").value;
+
+  const rows =
+    historySamples.filter(x => x.id === id);
+
+  const selected =
+    historyRows.find(s =>
+      s.id === $("historySelect").value
+    );
+
+  const definition =
+    selected?.pids?.find(x => x.id === id) ||
+    {digits:2};
+
+  chart(
+
+    $("historyChart"),
+
+    rows.map(x => ({
+
+      t:Date.parse(x.time),
+
+      v:x.value
+
+    })),
+
+    definition
+
+  );
+
+  if(!rows.length) {
+
+    $("historyStats").textContent = "データなし";
+
+    return;
+
+  }
+
+  let min = Infinity;
+  let max = -Infinity;
+  let sum = 0;
+
+  for(const row of rows) {
+
+    min = Math.min(min,row.value);
+    max = Math.max(max,row.value);
+    sum += row.value;
+
+  }
+
+  $("historyStats").textContent =
+
+    "件数 "+rows.length+
+
+    " / 最小 "+min.toFixed(2)+
+
+    " / 最大 "+max.toFixed(2)+
+
+    " / 平均 "+(sum/rows.length).toFixed(2)+
+
+    " "+rows[0].unit;
+
+}
+
+// ========================================
+// ファイルダウンロード
+// ========================================
+
+function download(name,text,type) {
+
+  const content =
+    type === "application/json"
+      ? text
+      : "\uFEFF"+text;
+
+  const blob = new Blob([content],{type});
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = name;
+
+  document.body.append(a);
+
+  a.click();
+  a.remove();
+
+  setTimeout(
+    () => URL.revokeObjectURL(url),
+    30000
+  );
+
+}
+
+const escapeCSV = value => {
+
+  let text = String(value ?? "");
+
+  if(
+    typeof value === "string" &&
+    /^[=+\-@\t\r]/.test(text)
+  ) {
+    text = "'"+text;
+  }
+
+  return '"'+text.replace(/"/g,'""')+'"';
+
+};
+
+function csv(rows) {
+
+  return [
+
+    ["time","item","name","unit","value"]
+      .map(escapeCSV)
+      .join(","),
+
+    ...rows.map(x =>
+
+      [x.time,x.id,x.name,x.unit,x.value]
+
+        .map(escapeCSV)
+
+        .join(",")
+
+    )
+
+  ].join("\r\n");
+
+}
+
+// ========================================
+// 履歴出力
+// ========================================
+
+$("exportHistory").onclick = () => {
+
+  if(!$("historySelect").value) {
+
+    alert("履歴を選択してください");
+
+    return;
+
+  }
+
+  download(
+
+    "carista_session_"+
+    $("historySelect").value+".csv",
+
+    csv(historySamples),
+
+    "text/csv;charset=utf-8"
+
+  );
+
+};
+
+$("exportHistoryJson").onclick = () => {
+
+  const s = historyRows.find(x =>
+    x.id === $("historySelect").value
+  );
+
+  if(!s) {
+
+    alert("履歴を選択してください");
+
+    return;
+
+  }
+
+  download(
+
+    "carista_session_"+s.id+".json",
+
+    JSON.stringify({
+
+      session:s,
+
+      samples:historySamples,
+
+      gaps:historyGaps
+
+    },null,2),
+
+    "application/json"
+
+  );
+
+};
+
+// ========================================
+// 履歴削除
+// ========================================
+
+$("deleteHistory").onclick = async () => {
+
+  const id = $("historySelect").value;
+
+  if(!id || id === activeSession?.id) {
+
+    alert("削除可能な履歴を選択してください");
+
+    return;
+
+  }
+
+  if(!confirm(
+    "選択セッションと全計測データを削除しますか？"
+  )) {
+    return;
+  }
+
+  try {
+
+    await writeQueue;
+
+    for(const store of ["samples","gaps"]) {
+
+      const rows =
+        await getAllBySession(store,id);
+
+      await transaction(
+
+        store,
+
+        "readwrite",
+
+        os => {
+
+          for(const row of rows) {
+
+            os.delete(row.key);
+
+          }
+
+        }
+
+      );
+
+    }
+
+    await transaction(
+
+      "sessions",
+
+      "readwrite",
+
+      os => os.delete(id)
+
+    );
+
+    await refreshHistory();
+
+    log("履歴削除 "+id);
+
+  } catch(e) {
+
+    log("履歴削除失敗: "+e.message,"ERROR");
+
+  }
+
+};
+
+// ========================================
+// PID設定JSON
+// ========================================
+
+$("exportSettings").onclick = () => {
+
+  download(
+
+    "carista_pid_v06.json",
+
+    JSON.stringify({
+
+      version:"0.6",
+
+      pids:definitions
+
+    },null,2),
+
+    "application/json"
+
+  );
+
+};
+
+$("importSettings").onclick = () => {
+
+  if(!busy && !running && !monitorTask) {
+
+    $("settingsFile").click();
+
+  }
+
+};
+
+$("settingsFile").onchange = async event => {
+
+  const file = event.target.files?.[0];
+
+  if(!file) return;
+
+  try {
+
+    if(file.size > 200000) {
+      throw Error("ファイル上限200KB");
+    }
+
+    const text = (await file.text())
+      .replace(/^\uFEFF/,"");
+
+    const obj = JSON.parse(text);
+
+    const list =
+      Array.isArray(obj) ? obj : obj.pids;
+
+    if(!Array.isArray(list) || list.length > 100) {
+
+      throw Error("JSON形式不正");
+
+    }
+
+    const checked = list.map(validate);
+
+    if(
+      new Set(checked.map(d => d.id)).size
+      !== checked.length
+    ) {
+      throw Error("ID重複");
+    }
+
+    if(busy || running || monitorTask) {
+      throw Error("計測停止後に読み込んでください");
+    }
+
+    if(confirm("PID設定を置き換えますか？")) {
+
+      definitions = checked;
+
+      data = Object.create(null);
+
+      resetForm();
+
+      apply();
+
+      log(
+        "JSONインポート "+checked.length+"件",
+        "SUCCESS"
+      );
+
+    }
+
+  } catch(e) {
+
+    alert(e.message);
+
+    log("JSON読込失敗: "+e.message,"ERROR");
+
+  } finally {
+
+    event.target.value = "";
+
+  }
+
+};
+
+$("resetSettings").onclick = () => {
+
+  if(busy || running || monitorTask) return;
+
+  if(confirm("標準6項目に戻しますか？")) {
+
+    definitions = defaults.map(d => ({...d}));
+
+    data = Object.create(null);
+
+    resetForm();
+
+    apply();
+
+  }
+
+};
+
+// ========================================
+// ボタンイベント
+// ========================================
+
+$("connect").onclick = connect;
+
+$("disconnect").onclick = disconnect;
+
+$("initialize").onclick = initialize;
+
+$("start").onclick = start;
+
+$("stop").onclick = stop;
+
+$("chartSelect").onchange = drawLive;
+
+$("historyPid").onchange = drawHistory;
+
+$("historySelect").onchange = () =>
+
+  loadHistory().catch(e =>
+    log("履歴取得失敗: "+e.message,"ERROR")
+  );
+
+$("refreshHistory").onclick = () =>
+
+  refreshHistory().catch(e =>
+    log("履歴更新失敗: "+e.message,"ERROR")
+  );
+
+$("csv").onclick = () => {
+
+  download(
+
+    "carista_v06_current.csv",
+
+    csv(records),
+
+    "text/csv;charset=utf-8"
+
+  );
+
+};
+
+$("copy").onclick = async () => {
+
+  try {
+
+    await navigator.clipboard.writeText(
+
+      logs.join("\n")
+
+    );
+
+    log("ログコピー成功","SUCCESS");
+
+  } catch(e) {
+
+    log("コピー不可: "+e.message,"WARN");
+
+  }
+
+};
+
+$("saveLog").onclick = () => {
+
+  download(
+
+    "carista_v06_log.txt",
+
+    logs.join("\n"),
+
+    "text/plain;charset=utf-8"
+
+  );
+
+};
+
+$("clearLog").onclick = () => {
+
+  logs = [];
+
+  $("log").textContent = "";
+
+};
+
+// ========================================
+// アプリ起動
+// ========================================
+
+async function init() {
+
+  log("CARISTA OBD2 Dashboard Ver.0.6 起動");
+
+  log("実測UUID FFF0 / FFF1 / FFF2");
+
+  log("IndexedDB・計測セッション管理対応");
+
+  log("カスタムPID設定引き継ぎ対応");
+
+  loadSettings();
+
+  resetForm();
+
+  apply();
+
+  try {
+
+    db = await openDB();
+
+    $("storage").textContent =
+      "IndexedDB利用可能";
+
+    await refreshHistory();
+
+    log("IndexedDB準備完了","SUCCESS");
+
+  } catch(e) {
+
+    $("storage").textContent = "利用不可";
+
+    log("IndexedDBエラー: "+e.message,"ERROR");
+
+  }
+
+  buttons();
+
+}
+
+init();
+
+})();
+</script>
+
+</body>
+</html>
