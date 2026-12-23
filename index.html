@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<title>CARISTA OBD2 Dashboard Ver.0.5</title>
+<title>CARISTA OBD2 Dashboard Ver.0.6</title>
 
 <style>
-:root{
+:root {
   color-scheme:dark;
   --bg:#0b1220;
   --panel:#172334;
@@ -20,96 +20,192 @@
   --red:#fb7185;
   --yellow:#facc15;
 }
+
 *{box-sizing:border-box}
+
 body{
-  margin:0;padding:12px;background:var(--bg);color:var(--text);
+  margin:0;
+  padding:12px;
+  background:var(--bg);
+  color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   font-variant-numeric:tabular-nums;
 }
+
 main{max-width:1100px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
 h1{font-size:23px;margin:5px 0}
 h2{font-size:17px;margin:0 0 12px}
 h3{font-size:14px;margin:10px 0}
-small,.hint{font-size:12px;color:var(--muted);line-height:1.7}
+
+small,.hint{
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.7;
+}
+
 .panel{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:12px;padding:15px;margin-top:13px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:15px;
+  margin-top:13px;
 }
+
 .badge{
-  border:1px solid var(--line);border-radius:20px;
-  padding:7px 12px;color:var(--yellow);font-size:12px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:8px 12px;
+  color:var(--yellow);
+  font-size:12px;
 }
-.buttons{display:flex;gap:8px;flex-wrap:wrap}
+
+.buttons{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:9px 0;
+}
+
 button,select,input{
-  background:#28415b;color:white;border:1px solid #58718b;
-  border-radius:8px;padding:10px;font:inherit;font-size:13px;
+  background:#28415b;
+  color:white;
+  border:1px solid #58718b;
+  border-radius:8px;
+  padding:10px;
+  font:inherit;
+  font-size:13px;
   min-height:42px;
 }
+
 button{cursor:pointer}
 button.primary{background:#116747}
 button.danger{background:#843039}
 button:disabled{opacity:.4;cursor:not-allowed}
-button:focus-visible,select:focus-visible,input:focus-visible{
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible{
   outline:2px solid var(--blue);
 }
-input{width:100%;background:#0b1522}
-input[type="checkbox"]{width:auto;min-height:auto;accent-color:var(--blue)}
-label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+
+input:not([type=checkbox]),select{width:100%}
+
+input[type=checkbox]{
+  width:auto;
+  min-height:auto;
+  accent-color:var(--blue);
+}
+
+label{
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+
 .grid{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
   gap:9px;
 }
+
 .metric{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:10px;padding:13px;text-align:center;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:13px;
+  text-align:center;
 }
-.metric .label{font-size:12px;color:var(--muted)}
+
 .metric strong{
-  display:block;font-size:clamp(24px,5vw,36px);
-  color:var(--blue);margin:8px 0;
+  display:block;
+  font-size:clamp(24px,5vw,36px);
+  color:var(--blue);
+  margin:8px 0;
 }
-.metric .unit{font-size:12px;color:var(--muted)}
-.metric .stats{
-  border-top:1px solid var(--line);margin-top:10px;
-  padding-top:8px;font-size:10px;color:var(--muted);
+
+.metric span{
+  font-size:12px;
+  color:var(--muted);
 }
+
 .row{
-  display:flex;justify-content:space-between;gap:10px;
-  border-bottom:1px solid var(--line);padding:9px 0;font-size:13px;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  border-bottom:1px solid var(--line);
+  padding:9px 0;
+  font-size:13px;
 }
+
 .row:last-child{border:0}
-.value{color:var(--blue);text-align:right}
+
+.value{
+  color:var(--blue);
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+
 .formgrid{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
-  gap:11px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:10px;
 }
-.field{min-width:0}
+
 .pidrow{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;flex-wrap:wrap;background:var(--card);
-  border:1px solid var(--line);border-radius:8px;
-  padding:10px;margin-top:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  border-bottom:1px solid var(--line);
+  padding:8px 0;
 }
-.pidrow .info{flex:1;min-width:140px}
-.pidrow strong{font-size:13px}
-.pidrow small{display:block;overflow-wrap:anywhere}
-.pidrow .buttons button{padding:7px 10px;min-height:35px}
+
+.pidrow small{display:block}
+.pidrow button{min-height:32px;padding:6px}
+
 .notice{
-  border:1px solid #866a2c;background:#332a16;color:#ffe3a0;
-  border-radius:8px;padding:11px;font-size:12px;line-height:1.7;
+  border:1px solid #876c2c;
+  background:#342a15;
+  padding:10px;
+  border-radius:8px;
+  color:#ffe3a0;
+  font-size:12px;
 }
+
 canvas{
-  width:100%;height:190px;background:#0d1928;
-  border-radius:8px;display:block;margin-top:10px;
+  width:100%;
+  height:190px;
+  background:#0d1928;
+  border-radius:8px;
+  margin-top:8px;
 }
+
 pre{
-  height:230px;overflow:auto;background:#080e18;
-  border:1px solid var(--line);border-radius:8px;padding:12px;
-  color:#a7e4f4;font-size:11px;line-height:1.6;
-  white-space:pre-wrap;overflow-wrap:anywhere;
+  height:220px;
+  overflow:auto;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:#080e18;
+  border:1px solid var(--line);
+  padding:12px;
+  border-radius:8px;
+  font-size:11px;
+  color:#a7e4f4;
 }
+
 [hidden]{display:none!important}
+
 footer{padding:18px 2px}
 </style>
 </head>
@@ -119,1076 +215,103 @@ footer{padding:18px 2px}
 
 <header>
   <div>
-    <small>LAND CRUISER 200 / CUSTOM TELEMETRY</small>
-    <h1>CARISTA OBD2 DASHBOARD</h1>
-    <small>Ver.0.5 · Custom PID Edition</small>
+    <small>LAND CRUISER 200 / CARISTA BLE</small>
+    <h1>OBD2 DASHBOARD</h1>
+    <small>Ver.0.6 · 計測履歴・IndexedDB</small>
   </div>
-  <div class="badge" id="status" aria-live="polite">未接続</div>
+  <div class="badge" id="status" aria-live="polite">
+    未接続
+  </div>
 </header>
 
+<!-- 01 接続・計測 -->
+
 <section class="panel">
-  <h2>01. Bluetooth接続・計測</h2>
+  <h2>01. 接続・計測</h2>
+
   <div class="buttons">
-    <button class="primary" id="connect">Bluetooth接続</button>
-    <button id="initialize" disabled>ELM327初期化</button>
-    <button class="primary" id="start" disabled>▶ 計測開始</button>
-    <button class="danger" id="stop" disabled>■ 計測停止</button>
-    <button id="disconnect" disabled>Bluetooth切断</button>
+    <button id="connect" class="primary">
+      Bluetooth接続
+    </button>
+    <button id="initialize" disabled>
+      ELM327初期化
+    </button>
+    <button id="start" class="primary" disabled>
+      計測開始
+    </button>
+    <button id="stop" class="danger" disabled>
+      計測停止
+    </button>
+    <button id="disconnect" disabled>
+      切断
+    </button>
   </div>
-  <div class="row"><span>接続機器</span><span class="value" id="device">---</span></div>
-  <div class="row"><span>通信状態</span><span class="value" id="communication">待機中</span></div>
-  <div class="row"><span>初期化状態</span><span class="value" id="initStatus">未初期化</span></div>
-  <div class="row"><span>最終応答時間</span><span class="value" id="latency">---</span></div>
-  <div class="row"><span>取得成功 / 失敗</span><span class="value" id="counts">0 / 0</span></div>
-  <p class="hint">停車状態で試験してください。Safari＋beacioで動作します。計測停止後は新しいコマンドを送信しません。</p>
+
+  <div class="row">
+    <span>デバイス</span>
+    <span class="value" id="device">---</span>
+  </div>
+
+  <div class="row">
+    <span>通信状態</span>
+    <span class="value" id="communication">待機中</span>
+  </div>
+
+  <div class="row">
+    <span>保存状態</span>
+    <span class="value" id="storage">確認中</span>
+  </div>
+
+  <div class="row">
+    <span>現在のセッション</span>
+    <span class="value" id="currentSession">なし</span>
+  </div>
+
+  <div class="row">
+    <span>成功 / 失敗 / 欠損</span>
+    <span class="value" id="counts">0 / 0 / 0</span>
+  </div>
+
+  <p class="hint">
+    Safari＋beacio対応。
+    停車・Pレンジ・パーキングブレーキの状態で
+    試験してください。
+  </p>
 </section>
+
+<!-- 02 リアルタイムメーター -->
 
 <section class="panel">
   <h2>02. リアルタイムメーター</h2>
   <div class="grid" id="metrics"></div>
 </section>
 
+<!-- 03 カスタムPID -->
+
 <section class="panel">
   <h2>03. カスタムPID管理</h2>
 
   <div class="notice">
-    登録可能なのは標準OBD2のMode 01読取コマンドとATRVです。
-    車両設定変更、DTC消去、任意のATコマンドは登録できません。
-    未対応PIDは計測時にエラーとなる場合があります。
+    標準Mode 01の単一PIDとATRVのみ登録可能。
+    メーカー独自Mode 22やECU書き込みには非対応です。
+    計測停止中に編集してください。
   </div>
 
-  <h3>登録済みPID</h3>
   <div id="pidList"></div>
 
-  <h3 id="formTitle">新しいPIDを追加</h3>
+  <h3 id="formTitle">PIDを追加</h3>
 
   <form id="pidForm">
+
     <div class="formgrid">
-      <div class="field">
-        <label for="pidName">表示名称</label>
-        <input id="pidName" maxlength="40" required placeholder="吸気温度">
+
+      <div>
+        <label for="pName">名称</label>
+        <input id="pName" maxlength="40"
+               required placeholder="吸気温度">
       </div>
-      <div class="field">
-        <label for="pidCommand">OBD2コマンド</label>
-        <input id="pidCommand" maxlength="4" required
-               autocapitalize="characters" spellcheck="false"
-               placeholder="010F">
-      </div>
-      <div class="field">
-        <label for="pidFormula">変換式</label>
-        <input id="pidFormula" required maxlength="80"
-               autocapitalize="none" spellcheck="false"
-               placeholder="A-40">
-      </div>
-      <div class="field">
-        <label for="pidUnit">単位</label>
-        <input id="pidUnit" maxlength="12" placeholder="℃">
-      </div>
-      <div class="field">
-        <label for="pidDigits">小数点桁数</label>
-        <select id="pidDigits">
-          <option value="0">0</option>
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="pidInterval">更新間隔</label>
-        <select id="pidInterval">
-          <option value="250">250 ms</option>
-          <option value="500">500 ms</option>
-          <option value="1000">1000 ms</option>
-          <option value="2000" selected>2000 ms</option>
-          <option value="3000">3000 ms</option>
-          <option value="5000">5000 ms</option>
-          <option value="10000">10000 ms</option>
-        </select>
-      </div>
-    </div>
 
-    <p class="hint">
-      変換式では A・B・C・D、数値、+ − × ÷に相当する
-      + - * / と括弧を使用できます。例：(256*A+B)/4
-      <br>ATRVは受信電圧をAとして扱うため、変換式はAを指定します。
-    </p>
-
-    <label>
-      <input type="checkbox" id="pidEnabled" checked>
-      計測対象にする
-    </label>
-    <label>
-      <input type="checkbox" id="pidVisible" checked>
-      メーターに表示する
-    </label>
-
-    <div class="buttons" style="margin-top:12px">
-      <button class="primary" type="submit" id="savePid">PID登録</button>
-      <button type="button" id="cancelEdit">編集キャンセル</button>
-    </div>
-    <p class="hint" id="formMessage" aria-live="polite"></p>
-  </form>
-</section>
-
-<section class="panel">
-  <h2>04. PID設定の保存・復元</h2>
-  <div class="buttons">
-    <button id="exportJson">JSONエクスポート</button>
-    <button id="importJson">JSONインポート</button>
-    <button id="resetPids">初期設定に戻す</button>
-  </div>
-  <input type="file" id="jsonFile" accept=".json,application/json" hidden>
-  <p class="hint">
-    PID設定はこのブラウザのlocalStorageにも保存します。
-    Safariのサイトデータを削除すると失われるため、JSONバックアップを推奨します。
-  </p>
-</section>
-
-<section class="panel">
-  <h2>05. リアルタイムグラフ</h2>
-  <select id="chartSelect" aria-label="グラフ表示項目"></select>
-  <canvas id="chart" width="900" height="220"></canvas>
-</section>
-
-<section class="panel">
-  <h2>06. 計測データ・通信ログ</h2>
-  <div class="row"><span>記録件数</span><span class="value" id="recordCount">0</span></div>
-  <div class="buttons" style="margin-top:12px">
-    <button id="csv">CSV保存</button>
-    <button id="copy">ログコピー</button>
-    <button id="saveLog">ログTXT保存</button>
-    <button id="clearLog">ログ消去</button>
-  </div>
-  <pre id="log" aria-live="polite"></pre>
-</section>
-
-<footer class="hint">
-  CARISTA OBD2 Dashboard Ver.0.5<br>
-  Safari + beacio / Windows Chrome・Edge<br>
-  読み取り専用・カスタムPID機能は実車未検証
-</footer>
-
-</main>
-
-<script>
-"use strict";
-
-(() => {
-
-const $ = id => document.getElementById(id);
-
-const SERVICE = "0000fff0-0000-1000-8000-00805f9b34fb";
-const RX = "0000fff1-0000-1000-8000-00805f9b34fb";
-const TX = "0000fff2-0000-1000-8000-00805f9b34fb";
-const STORAGE_KEY = "carista_pid_v05";
-
-const encoder = new TextEncoder();
-const decoder = new TextDecoder();
-
-const defaults = [
-  {id:"rpm",name:"エンジン回転数",cmd:"010C",formula:"(256*A+B)/4",unit:"rpm",digits:0,interval:500,enabled:true,visible:true},
-  {id:"coolant",name:"エンジン水温",cmd:"0105",formula:"A-40",unit:"℃",digits:0,interval:2000,enabled:true,visible:true},
-  {id:"voltage",name:"OBD端子電圧",cmd:"ATRV",formula:"A",unit:"V",digits:1,interval:3000,enabled:true,visible:true},
-  {id:"ecuVoltage",name:"ECU電圧",cmd:"0142",formula:"(256*A+B)/1000",unit:"V",digits:2,interval:2000,enabled:true,visible:true},
-  {id:"speed",name:"車速",cmd:"010D",formula:"A",unit:"km/h",digits:0,interval:500,enabled:true,visible:true},
-  {id:"load",name:"エンジン負荷率",cmd:"0104",formula:"A*100/255",unit:"%",digits:1,interval:1000,enabled:true,visible:true}
-];
-
-let definitions = defaults.map(d => ({...d}));
-let data = {};
-
-let device=null,server=null,rx=null,tx=null,pending=null;
-let busy=false,running=false,initialized=false,monitorTask=null;
-let session=0,success=0,errors=0,ecuErrors=0;
-let logs=[],records=[],editingId=null;
-
-const connected = () => Boolean(device?.gatt?.connected && rx && tx);
-
-function log(message,level="INFO") {
-  const line=`[${new Date().toLocaleTimeString("ja-JP")}] [${level}] ${message}`;
-  logs.push(line);
-  if(logs.length>1500) logs.shift();
-  $("log").textContent=logs.join("\n");
-  $("log").scrollTop=$("log").scrollHeight;
-}
-
-function state(text) {
-  $("status").textContent=text;
-}
-
-function updateButtons() {
-  const c=connected();
-  const active=running || monitorTask!==null;
-  $("connect").disabled=busy||c;
-  $("initialize").disabled=busy||!c||active;
-  $("start").disabled=busy||!c||!initialized||active||
-    !definitions.some(d=>d.enabled);
-  $("stop").disabled=!running;
-  $("disconnect").disabled=busy||!c;
-}
-
-function ensureData() {
-  for(const d of definitions) {
-    if(!data[d.id]) {
-      data[d.id]={value:null,min:null,max:null,history:[],nextDue:0};
-    }
-  }
-  for(const id of Object.keys(data)) {
-    if(!definitions.some(d=>d.id===id)) delete data[id];
-  }
-}
-
-function formatValue(value,digits) {
-  return value===null?"---":value.toFixed(digits);
-}
-
-function render() {
-  ensureData();
-  const grid=$("metrics");
-  grid.textContent="";
-
-  for(const d of definitions.filter(x=>x.visible)) {
-    const v=data[d.id];
-    const card=document.createElement("div");
-    card.className="metric";
-
-    const label=document.createElement("div");
-    label.className="label";
-    label.textContent=d.name;
-
-    const number=document.createElement("strong");
-    number.textContent=formatValue(v.value,d.digits);
-
-    const unit=document.createElement("div");
-    unit.className="unit";
-    unit.textContent=d.unit;
-
-    const stats=document.createElement("div");
-    stats.className="stats";
-    stats.textContent=
-      "MIN "+formatValue(v.min,d.digits)+
-      " / MAX "+formatValue(v.max,d.digits);
-
-    card.append(label,number,unit,stats);
-    grid.appendChild(card);
-  }
-
-  if(!grid.children.length) grid.textContent="表示対象がありません";
-
-  $("counts").textContent=success+" / "+errors;
-  $("recordCount").textContent=records.length;
-  drawChart();
-}
-
-function addValue(id,value) {
-  if(!Number.isFinite(value)) return;
-  const v=data[id];
-  if(!v) return;
-
-  v.value=value;
-  v.min=v.min===null?value:Math.min(v.min,value);
-  v.max=v.max===null?value:Math.max(v.max,value);
-  v.history.push({t:Date.now(),v:value});
-  if(v.history.length>120) v.history.shift();
-
-  records.push({time:new Date().toISOString(),id,value});
-  if(records.length>20000) records.shift();
-  render();
-}
-
-function refreshChartOptions() {
-  const previous=$("chartSelect").value;
-  $("chartSelect").textContent="";
-
-  for(const d of definitions) {
-    const option=document.createElement("option");
-    option.value=d.id;
-    option.textContent=d.name;
-    $("chartSelect").appendChild(option);
-  }
-
-  if(definitions.some(d=>d.id===previous)) {
-    $("chartSelect").value=previous;
-  }
-  drawChart();
-}
-
-function drawChart() {
-  const canvas=$("chart"),ctx=canvas.getContext("2d");
-  const w=canvas.width,h=canvas.height;
-  ctx.clearRect(0,0,w,h);
-
-  const id=$("chartSelect").value;
-  const d=definitions.find(x=>x.id===id);
-  if(!d || !data[id]) return;
-
-  const arr=data[id].history;
-  const values=arr.map(p=>p.v);
-  const lo=values.length?Math.min(...values):0;
-  const hi=values.length?Math.max(...values):100;
-  const pad=Math.max((hi-lo)*0.15,1);
-  const ymin=lo-pad,ymax=Math.max(ymin+1,hi+pad);
-
-  ctx.font="12px system-ui";
-  for(let i=0;i<5;i++) {
-    const y=12+i*(h-32)/4;
-    ctx.strokeStyle="#34475d";
-    ctx.beginPath();ctx.moveTo(55,y);ctx.lineTo(w-12,y);ctx.stroke();
-    ctx.fillStyle="#9fb2c7";
-    ctx.fillText((ymax-(ymax-ymin)*i/4).toFixed(d.digits),5,y+4);
-  }
-
-  ctx.strokeStyle="#67d9f5";
-  ctx.lineWidth=2.5;
-  ctx.beginPath();
-  arr.forEach((p,i)=>{
-    const x=55+i*(w-70)/Math.max(1,arr.length-1);
-    const y=12+(ymax-p.v)/(ymax-ymin)*(h-32);
-    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-  });
-  ctx.stroke();
-}
-
-// ========================================
-// 安全な数式パーサー
-// eval / Function は使用しない
-// ========================================
-
-function calculate(expression,vars) {
-  const s=String(expression).replace(/\s+/g,"").toUpperCase();
-  if(!s || s.length>80) throw Error("数式が不正です");
-
-  let i=0;
-
-  function number() {
-    if(s[i]==="+"){i++;return number();}
-    if(s[i]==="-"){i++;return -number();}
-
-    if(s[i]==="(") {
-      i++;
-      const value=expr();
-      if(s[i]!==")")throw Error("括弧が不正です");
-      i++;
-      return value;
-    }
-
-    if(/[ABCD]/.test(s[i]||"")) {
-      const key=s[i++];
-      if(!Number.isFinite(vars[key]))throw Error("データ不足: "+key);
-      return vars[key];
-    }
-
-    const match=s.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);
-    if(!match)throw Error("数式の構文エラー");
-    i+=match[0].length;
-    return Number(match[0]);
-  }
-
-  function term() {
-    let value=number();
-    while(s[i]==="*"||s[i]==="/") {
-      const op=s[i++];
-      const rhs=number();
-      value=op==="*"?value*rhs:value/rhs;
-    }
-    return value;
-  }
-
-  function expr() {
-    let value=term();
-    while(s[i]==="+"||s[i]==="-") {
-      const op=s[i++];
-      const rhs=term();
-      value=op==="+"?value+rhs:value-rhs;
-    }
-    return value;
-  }
-
-  const result=expr();
-  if(i!==s.length || !Number.isFinite(result)) {
-    throw Error("数式の結果が不正です");
-  }
-  return result;
-}
-
-// ========================================
-// PID設定の検証・保存
-// ========================================
-
-function validateDefinition(input) {
-  const d={...input};
-
-  if(typeof d.name!=="string"||!d.name.trim()||d.name.length>40)
-    throw Error("表示名称は1～40文字で入力してください");
-
-  d.cmd=String(d.cmd||"").toUpperCase().trim();
-
-  // Mode 01の単一PIDのみ許可
-  if(d.cmd!=="ATRV"&&!/^01[0-9A-F]{2}$/.test(d.cmd))
-    throw Error("登録できるコマンドは01xxまたはATRVのみです");
-
-  if(typeof d.formula!=="string"||!d.formula.trim())
-    throw Error("変換式を入力してください");
-
-  if(!/^[ABCD0-9+\-*/().\s]+$/i.test(d.formula))
-    throw Error("変換式に使用できない文字があります");
-
-  // 構文検証
-  calculate(d.formula,{A:10,B:20,C:30,D:40});
-
-  if(typeof d.unit!=="string"||d.unit.length>12)
-    throw Error("単位は12文字以内にしてください");
-
-  d.digits=Number(d.digits);
-  d.interval=Number(d.interval);
-
-  if(!Number.isInteger(d.digits)||d.digits<0||d.digits>3)
-    throw Error("小数点桁数は0～3です");
-
-  if(!Number.isInteger(d.interval)||d.interval<250||d.interval>10000)
-    throw Error("更新間隔は250～10000msです");
-
-  d.enabled=d.enabled===true;
-  d.visible=d.visible===true;
-
-  if(typeof d.id!=="string"||!/^[a-zA-Z0-9_-]{1,40}$/.test(d.id))
-    throw Error("PID IDが不正です");
-
-  return d;
-}
-
-function saveSettings() {
-  try {
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(definitions));
-  } catch(e) {
-    log("設定保存失敗: "+e.message,"WARN");
-  }
-}
-
-function loadSettings() {
-  try {
-    const saved=localStorage.getItem(STORAGE_KEY);
-    if(!saved)return;
-    const parsed=JSON.parse(saved);
-    if(!Array.isArray(parsed)||parsed.length>100)throw Error("件数が不正");
-    const checked=parsed.map(validateDefinition);
-    if(new Set(checked.map(d=>d.id)).size!==checked.length)
-      throw Error("IDが重複しています");
-    definitions=checked;
-    log("保存済みPID設定を読み込みました","SUCCESS");
-  } catch(e) {
-    definitions=defaults.map(d=>({...d}));
-    log("PID設定の読み込み失敗: "+e.message,"WARN");
-  }
-}
-
-function applyDefinitions() {
-  ensureData();
-  renderPidList();
-  refreshChartOptions();
-  render();
-  updateButtons();
-  saveSettings();
-}
-
-function renderPidList() {
-  const area=$("pidList");
-  area.textContent="";
-
-  for(const d of definitions) {
-    const row=document.createElement("div");
-    row.className="pidrow";
-
-    const info=document.createElement("div");
-    info.className="info";
-
-    const title=document.createElement("strong");
-    title.textContent=d.name+" ["+d.cmd+"]";
-
-    const detail=document.createElement("small");
-    detail.textContent=
-      d.formula+" / "+d.unit+" / "+d.interval+"ms"+
-      (d.enabled?" / 計測ON":" / 計測OFF")+
-      (d.visible?" / 表示ON":" / 表示OFF");
-
-    info.append(title,detail);
-
-    const controls=document.createElement("div");
-    controls.className="buttons";
-
-    const edit=document.createElement("button");
-    edit.type="button";
-    edit.textContent="編集";
-    edit.disabled=running||monitorTask!==null;
-    edit.addEventListener("click",()=>editPid(d.id));
-
-    const remove=document.createElement("button");
-    remove.type="button";
-    remove.textContent="削除";
-    remove.disabled=running||monitorTask!==null;
-    remove.addEventListener("click",()=>deletePid(d.id));
-
-    controls.append(edit,remove);
-    row.append(info,controls);
-    area.appendChild(row);
-  }
-}
-
-function resetForm() {
-  editingId=null;
-  $("pidForm").reset();
-  $("pidInterval").value="2000";
-  $("pidFormula").value="A";
-  $("pidEnabled").checked=true;
-  $("pidVisible").checked=true;
-  $("formTitle").textContent="新しいPIDを追加";
-  $("savePid").textContent="PID登録";
-  $("formMessage").textContent="";
-}
-
-function editPid(id) {
-  if(running||monitorTask)return;
-  const d=definitions.find(x=>x.id===id);
-  if(!d)return;
-
-  editingId=id;
-  $("pidName").value=d.name;
-  $("pidCommand").value=d.cmd;
-  $("pidFormula").value=d.formula;
-  $("pidUnit").value=d.unit;
-  $("pidDigits").value=String(d.digits);
-  $("pidInterval").value=String(d.interval);
-  $("pidEnabled").checked=d.enabled;
-  $("pidVisible").checked=d.visible;
-  $("formTitle").textContent="PIDを編集";
-  $("savePid").textContent="変更を保存";
-  $("pidForm").scrollIntoView({behavior:"smooth",block:"start"});
-}
-
-function deletePid(id) {
-  if(running||monitorTask)return;
-  const d=definitions.find(x=>x.id===id);
-  if(!d||!confirm(d.name+"を削除しますか？"))return;
-  definitions=definitions.filter(x=>x.id!==id);
-  if(editingId===id)resetForm();
-  applyDefinitions();
-  log("PID削除: "+d.name);
-}
-
-$("pidForm").addEventListener("submit",event=>{
-  event.preventDefault();
-  if(running||monitorTask){
-    $("formMessage").textContent="計測停止後に編集してください";
-    return;
-  }
-
-  try {
-    const id=editingId||"custom_"+Date.now().toString(36);
-
-    const d=validateDefinition({
-      id,
-      name:$("pidName").value.trim(),
-      cmd:$("pidCommand").value,
-      formula:$("pidFormula").value.trim(),
-      unit:$("pidUnit").value.trim(),
-      digits:Number($("pidDigits").value),
-      interval:Number($("pidInterval").value),
-      enabled:$("pidEnabled").checked,
-      visible:$("pidVisible").checked
-    });
-
-    if(editingId) {
-      const index=definitions.findIndex(x=>x.id===editingId);
-      if(index<0)throw Error("編集対象が見つかりません");
-      definitions[index]=d;
-      delete data[id];
-    } else {
-      if(definitions.length>=100)throw Error("登録上限は100件です");
-      definitions.push(d);
-    }
-
-    applyDefinitions();
-    log("PID設定保存: "+d.name+" / "+d.cmd,"SUCCESS");
-    resetForm();
-
-  } catch(e) {
-    $("formMessage").textContent=e.message;
-    log("PID登録失敗: "+e.message,"ERROR");
-  }
-});
-
-$("cancelEdit").addEventListener("click",resetForm);
-
-// ========================================
-// Bluetooth通信
-// ========================================
-
-function cancelPending(reason) {
-  if(!pending)return;
-  const p=pending;
-  pending=null;
-  clearTimeout(p.timer);
-  p.reject(Error(reason));
-}
-
-function disconnected() {
-  running=false;
-  initialized=false;
-  session++;
-  cancelPending("Bluetooth切断");
-  rx=null;tx=null;server=null;
-
-  $("communication").textContent="Bluetooth切断";
-  $("initStatus").textContent="再初期化が必要";
-  state("未接続");
-  log("Bluetooth切断","WARN");
-  updateButtons();
-}
-
-function receive(event) {
-  const v=event.target.value;
-  const bytes=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
-  const text=decoder.decode(bytes);
-
-  if(!pending)return;
-  pending.data+=text;
-
-  if(pending.data.length>8192) {
-    cancelPending("受信サイズ超過");
-    return;
-  }
-
-  if(pending.data.includes(">")) {
-    const p=pending;
-    pending=null;
-    clearTimeout(p.timer);
-    p.resolve(p.data.slice(0,p.data.indexOf(">")));
-  }
-}
-
-async function connect() {
-  if(busy||connected())return;
-  busy=true;
-  updateButtons();
-
-  try {
-    if(!navigator.bluetooth?.requestDevice)
-      throw Error("Web Bluetooth APIが利用できません");
-
-    state("デバイス選択中");
-
-    const selected=await navigator.bluetooth.requestDevice({
-      acceptAllDevices:true,
-      optionalServices:[SERVICE]
-    });
-
-    if(!selected)throw Error("機器が選択されませんでした");
-
-    if(selected.name&&!/carista/i.test(selected.name)) {
-      if(!confirm("選択機器: "+selected.name+"\n接続を続けますか？"))
-        throw Error("接続を中止しました");
-    }
-
-    if(device)
-      device.removeEventListener("gattserverdisconnected",disconnected);
-
-    device=selected;
-    device.addEventListener("gattserverdisconnected",disconnected);
-    $("device").textContent=device.name||"名称なし";
-
-    state("GATT接続中");
-    server=await device.gatt.connect();
-
-    const service=await server.getPrimaryService(SERVICE);
-    rx=await service.getCharacteristic(RX);
-    tx=await service.getCharacteristic(TX);
-
-    rx.addEventListener("characteristicvaluechanged",receive);
-    await rx.startNotifications();
-
-    session++;
-    initialized=false;
-    ecuErrors=0;
-
-    $("initStatus").textContent="未初期化";
-    $("communication").textContent="接続済み";
-    state("接続成功");
-    log("CARISTA接続・Notify有効","SUCCESS");
-
-  } catch(e) {
-    log(e.name+": "+e.message,"ERROR");
-    state("接続失敗");
-    if(device?.gatt?.connected)device.gatt.disconnect();
-    rx=null;tx=null;server=null;
-  } finally {
-    busy=false;
-    updateButtons();
-  }
-}
-
-function disconnect() {
-  running=false;
-  if(device?.gatt?.connected)device.gatt.disconnect();
-  else disconnected();
-}
-
-async function writeCommand(cmd) {
-  const bytes=encoder.encode(cmd+"\r");
-  log("TX: "+cmd);
-
-  if(tx.properties.writeWithoutResponse&&tx.writeValueWithoutResponse)
-    await tx.writeValueWithoutResponse(bytes);
-  else if(tx.properties.write&&tx.writeValueWithResponse)
-    await tx.writeValueWithResponse(bytes);
-  else if(tx.writeValue)
-    await tx.writeValue(bytes);
-  else
-    throw Error("GATT書き込み不可");
-}
-
-async function issue(cmd) {
-  if(!connected())throw Error("未接続");
-  if(pending)throw Error("前のコマンドが処理中");
-
-  const currentSession=session;
-  const start=performance.now();
-
-  const result=await new Promise((resolve,reject)=>{
-    const p={data:"",resolve,reject,timer:null};
-    pending=p;
-
-    p.timer=setTimeout(()=>{
-      if(pending===p) {
-        pending=null;
-        reject(Error("応答タイムアウト"));
-      }
-    },6000);
-
-    Promise.resolve().then(()=>writeCommand(cmd)).catch(e=>{
-      if(pending===p) {
-        pending=null;
-        clearTimeout(p.timer);
-        reject(e);
-      }
-    });
-  });
-
-  if(currentSession!==session)throw Error("通信セッション変更");
-
-  $("latency").textContent=
-    (performance.now()-start).toFixed(0)+" ms";
-
-  return result;
-}
-
-// ========================================
-// カスタムPID応答解析
-// ========================================
-
-function parsePid(d,result) {
-  const lines=result.toUpperCase()
-    .split(/[\r\n]+/)
-    .map(s=>s.trim())
-    .filter(Boolean);
-
-  if(/UNABLE TO CONNECT|NO DATA|ERROR|STOPPED|\?/.test(result.toUpperCase()))
-    return null;
-
-  if(d.cmd==="ATRV") {
-    const match=lines.join(" ").match(/(\d+(?:\.\d+)?)\s*V/);
-    if(!match)return null;
-    return calculate(d.formula,{
-      A:Number(match[1]),B:0,C:0,D:0
-    });
-  }
-
-  const prefix="41"+d.cmd.slice(2);
-
-  for(const line of lines) {
-    if(/SEARCHING/.test(line))continue;
-
-    const hex=line.replace(/\s+/g,"");
-    if(!/^[0-9A-F]+$/.test(hex)||!hex.startsWith(prefix))continue;
-
-    const payload=hex.slice(prefix.length);
-    if(payload.length<2||payload.length%2!==0)continue;
-
-    const values=[];
-    for(let i=0;i<Math.min(payload.length,8);i+=2)
-      values.push(parseInt(payload.slice(i,i+2),16));
-
-    const vars={
-      A:values[0],
-      B:values[1],
-      C:values[2],
-      D:values[3]
-    };
-
-    try {
-      return calculate(d.formula,vars);
-    } catch(e) {
-      log(d.name+" 数式エラー: "+e.message,"WARN");
-      return null;
-    }
-  }
-
-  return null;
-}
-
-async function initialize() {
-  if(!connected()||busy||monitorTask)return;
-  busy=true;
-  initialized=false;
-  updateButtons();
-  $("communication").textContent="初期化中";
-
-  try {
-    for(const cmd of ["ATI","ATE0","ATL0","ATS0","ATH0","ATSP0"]) {
-      const result=await issue(cmd);
-      if(/UNABLE TO CONNECT|ERROR|\?/.test(result.toUpperCase()))
-        throw Error(cmd+" 初期化失敗");
-      if(cmd!=="ATI"&&!/\bOK\b/.test(result.toUpperCase()))
-        throw Error(cmd+" OK応答なし");
-    }
-
-    initialized=true;
-    $("initStatus").textContent="初期化完了";
-    $("communication").textContent="計測待機";
-    log("ELM327初期化完了","SUCCESS");
-
-  } catch(e) {
-    $("initStatus").textContent="初期化失敗";
-    log(e.message,"ERROR");
-  } finally {
-    busy=false;
-    updateButtons();
-  }
-}
-
-const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-
-async function monitor(run) {
-  try {
-    while(running&&connected()&&run===session) {
-      const active=definitions.filter(d=>d.enabled);
-      if(!active.length)break;
-
-      const now=Date.now();
-      const due=active
-        .filter(d=>data[d.id].nextDue<=now)
-        .sort((a,b)=>data[a.id].nextDue-data[b.id].nextDue);
-
-      if(!due.length) {
-        const next=Math.min(...active.map(d=>data[d.id].nextDue));
-        await sleep(Math.max(20,Math.min(100,next-now)));
-        continue;
-      }
-
-      const d=due[0];
-      if(!running||run!==session)break;
-
-      data[d.id].nextDue=Date.now()+d.interval;
-
-      try {
-        $("communication").textContent="取得中: "+d.name;
-        const result=await issue(d.cmd);
-
-        if(/UNABLE TO CONNECT/.test(result.toUpperCase())) {
-          errors++;
-          ecuErrors++;
-          log(d.cmd+" ECU接続失敗","WARN");
-
-          if(ecuErrors>=3) {
-            running=false;
-            state("要確認");
-            $("communication").textContent="ECU接続失敗・停止";
-            log("ECU接続失敗が3回連続。計測停止","ERROR");
-          }
-        } else {
-          const value=parsePid(d,result);
-
-          if(value===null) {
-            errors++;
-            log(d.cmd+" 解析不可: "+JSON.stringify(result),"WARN");
-          } else {
-            success++;
-            ecuErrors=0;
-            addValue(d.id,value);
-          }
-        }
-      } catch(e) {
-        errors++;
-        log(d.cmd+": "+e.message,"ERROR");
-        if(!connected())running=false;
-      }
-
-      render();
-    }
-  } finally {
-    running=false;
-    monitorTask=null;
-    if(connected()&&$("status").textContent!=="要確認") {
-      state("接続済み");
-      $("communication").textContent="停止";
-    }
-    updateButtons();
-    renderPidList();
-    log("計測ループ終了");
-  }
-}
-
-function startMonitoring() {
-  if(!connected()||!initialized||busy||running||monitorTask)return;
-  ensureData();
-
-  definitions.forEach(d=>data[d.id].nextDue=Date.now());
-  ecuErrors=0;
-  running=true;
-  state("計測中");
-
-  monitorTask=monitor(session);
-  updateButtons();
-  renderPidList();
-  log("リアルタイム計測開始","SUCCESS");
-}
-
-function stopMonitoring() {
-  if(!running)return;
-  running=false;
-  state("停止処理中");
-  log("計測停止要求。次のコマンド送信を禁止");
-  updateButtons();
-}
-
-// ========================================
-// JSON / CSV ファイル管理
-// ========================================
-
-function download(name,content,type) {
-  const blob=new Blob(["\uFEFF",content],{type});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download=name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),30000);
-}
-
-$("exportJson").addEventListener("click",()=>{
-  download(
-    "carista_pid_settings_v05.json",
-    JSON.stringify({
-      version:"0.5",
-      exportedAt:new Date().toISOString(),
-      pids:definitions
-    },null,2),
-    "application/json"
-  );
-});
-
-$("importJson").addEventListener("click",()=>{
-  if(running||monitorTask) {
-    alert("計測停止後にインポートしてください");
-    return;
-  }
-  $("jsonFile").click();
-});
-
-$("jsonFile").addEventListener("change",async event=>{
-  const file=event.target.files?.[0];
-  if(!file)return;
-
-  try {
-    if(file.size>200000)throw Error("ファイルが大きすぎます");
-    const json=JSON.parse(await file.text());
-    const list=Array.isArray(json)?json:json.pids;
-    if(!Array.isArray(list)||list.length>100)
-      throw Error("PID設定の形式が不正です");
-
-    const checked=list.map(validateDefinition);
-    if(new Set(checked.map(d=>d.id)).size!==checked.length)
-      throw Error("PID IDが重複しています");
-
-    if(!confirm("現在のPID設定をJSONの内容で置き換えますか？"))
-      return;
-
-    definitions=checked;
-    data={};
-    resetForm();
-    applyDefinitions();
-    log("JSONインポート成功: "+checked.length+"件","SUCCESS");
-
-  } catch(e) {
-    log("JSONインポート失敗: "+e.message,"ERROR");
-    alert(e.message);
-  } finally {
-    event.target.value="";
-  }
-});
-
-$("resetPids").addEventListener("click",()=>{
-  if(running||monitorTask)return;
-  if(!confirm("PID設定を初期状態に戻しますか？"))return;
-  definitions=defaults.map(d=>({...d}));
-  data={};
-  resetForm();
-  applyDefinitions();
-  log("PID設定を初期化しました");
-});
-
-$("csv").addEventListener("click",()=>{
-  const esc=x=>'"'+String(x).replace(/"/g,'""')+'"';
-  const rows=[
-    ["time","item","value"].map(esc).join(","),
-    ...records.map(r=>[r.time,r.id,r.value].map(esc).join(","))
-  ];
-  download("carista_v05_data.csv",rows.join("\r\n"),"text/csv;charset=utf-8");
-});
-
-$("copy").addEventListener("click",async()=>{
-  try {
-    await navigator.clipboard.writeText(logs.join("\n"));
-    log("ログコピー成功");
-  } catch(e) {
-    log("コピー失敗。ログ欄を長押ししてください","WARN");
-  }
-});
-
-$("saveLog").addEventListener("click",()=>{
-  download("carista_v05_log.txt",logs.join("\n"),"text/plain;charset=utf-8");
-});
-
-$("clearLog").addEventListener("click",()=>{
-  logs=[];
-  $("log").textContent="";
-});
-
-// ========================================
-// イベント
-// ========================================
-
-$("connect").addEventListener("click",connect);
-$("disconnect").addEventListener("click",disconnect);
-$("initialize").addEventListener("click",initialize);
-$("start").addEventListener("click",startMonitoring);
-$("stop").addEventListener("click",stopMonitoring);
-$("chartSelect").addEventListener("change",drawChart);
-
-// 起動
-log("CARISTA OBD2 Dashboard Ver.0.5 起動");
-log("実測UUID FFF0 / FFF1 / FFF2");
-log("カスタムPID・JSON設定・逐次通信対応");
-loadSettings();
-resetForm();
-ensureData();
-renderPidList();
-refreshChartOptions();
-render();
-updateButtons();
-
-})();
-</script>
-</body>
-</html>
+      <div>
+        <label for="pCmd">コマンド</label>
+        <input id="pCmd" maxlength="4"
+ 
