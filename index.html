@@ -4,2462 +4,260 @@
 <meta charset="UTF-8">
 <meta name="viewport"
  content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CARISTA OBD2 Monitor Ver.0.9</title>
+
+<title>CARISTA OBD2 Monitor Ver.1.0 FINAL</title>
 
 <style>
 :root{
   color-scheme:dark;
   --bg:#0b1018;
   --panel:#141e2c;
-  --border:#2b394c;
+  --border:#34445a;
   --text:#eef4ff;
-  --muted:#93a4ba;
+  --muted:#aebed0;
   --accent:#38bdf8;
   --green:#22c55e;
   --red:#ef4444;
 }
+
 *{box-sizing:border-box}
+
 body{
-  margin:0;
-  padding:14px;
   background:var(--bg);
   color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,
-    "Helvetica Neue",Arial,sans-serif;
+  font:15px system-ui,-apple-system,sans-serif;
+  margin:14px auto;
+  padding:0 12px;
+  max-width:1100px;
 }
-h1{font-size:22px;margin:0 0 5px}
-h2{font-size:17px;margin:0 0 12px}
-small,.muted{color:var(--muted)}
-.panel{
+
+section,details,.card{
   background:var(--panel);
   border:1px solid var(--border);
-  border-radius:14px;
+  border-radius:12px;
   padding:14px;
-  margin:12px 0;
+  margin:10px 0;
 }
+
+h1,h2{margin:0 0 10px}
+h1{font-size:24px}
+h2{font-size:17px}
+
+button,input,select{
+  background:#223247;
+  color:white;
+  border:1px solid #46576e;
+  border-radius:7px;
+  padding:10px;
+  font:inherit;
+  max-width:100%;
+}
+
+button{
+  min-height:42px;
+  cursor:pointer;
+}
+
+button:disabled{opacity:.4}
+button.primary{background:#0369a1}
+button.good{background:#166534}
+button.danger{background:#991b1b}
+
 .row{
   display:flex;
-  flex-wrap:wrap;
   gap:8px;
+  flex-wrap:wrap;
   align-items:center;
 }
-button,input,select,textarea{
-  font:inherit;
-  font-size:14px;
-  color:var(--text);
-  background:#1c293a;
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:10px;
-}
-button{cursor:pointer;min-height:42px}
-button:disabled{opacity:.35;cursor:default}
-button.primary{background:#0369a1}
-button.success{background:#166534}
-button.danger{background:#991b1b}
-button.active{border-color:var(--accent)}
-input,select{width:100%;min-width:0}
-label{display:block;font-size:12px;color:var(--muted)}
-label input,label select{margin-top:5px}
+
 .grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
+  gap:9px;
 }
-.status{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  margin:12px 0;
+
+label{
+  display:grid;
+  gap:4px;
+  color:var(--muted);
+  font-size:12px;
 }
-.dot{
-  width:11px;height:11px;
-  border-radius:50%;
-  background:#64748b;
-}
-.dot.connected{background:var(--green)}
-.dot.error{background:var(--red)}
-.dashboard{
+
+small,p{color:var(--muted)}
+
+#dash{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;
 }
-.meter{
-  min-width:0;
-  padding:14px;
-  border:1px solid var(--border);
-  border-radius:14px;
-  background:var(--panel);
+
+.card{
   text-align:center;
+  margin:0;
+  min-width:0;
   overflow:hidden;
 }
-.meter.large{grid-column:span 2}
-.meter-title{
-  font-size:13px;
-  color:var(--muted);
-}
-.meter-value{
-  font-size:36px;
-  font-weight:700;
-  line-height:1.3;
+
+.large{grid-column:span 2}
+
+.value{
+  font-size:34px;
+  font-weight:bold;
   font-variant-numeric:tabular-nums;
 }
-.meter-unit{font-size:13px;color:var(--muted)}
-.meter.warning{
+
+.stale .value{opacity:.4}
+
+.warning{
   border:2px solid var(--red);
   background:#32171e;
 }
-.meter.stale .meter-value{opacity:.45}
-.meter-note{
-  font-size:10px;
-  color:var(--muted);
-  margin-top:7px;
-}
+
 .track{
-  height:13px;
-  background:#263446;
+  background:#29394d;
+  height:12px;
   border-radius:8px;
   overflow:hidden;
-  margin:12px 0 6px;
+  margin:10px 0;
 }
-.fill{
-  height:100%;
-  border-radius:8px;
-  transition:width .15s;
+
+.fill{height:100%}
+
+svg{
+  width:100%;
+  max-width:230px;
 }
-.scale{
-  display:flex;
-  justify-content:space-between;
-  font-size:10px;
-  color:var(--muted);
-}
-.gauge{width:100%;max-width:260px}
-details summary{
-  cursor:pointer;
-  font-weight:600;
-}
-details[open] summary{margin-bottom:14px}
-.pid-row{
-  border-bottom:1px solid var(--border);
-  padding:10px 0;
-}
-.pid-row:last-child{border-bottom:0}
+
 pre{
   white-space:pre-wrap;
   overflow-wrap:anywhere;
-  background:#080d14;
-  border-radius:8px;
-  padding:10px;
-  font-size:11px;
-  max-height:300px;
+  max-height:260px;
   overflow:auto;
+  background:#080d14;
+  padding:10px;
+  border-radius:7px;
+  font-size:11px;
 }
-.stats{
-  display:flex;
-  flex-wrap:wrap;
-  gap:15px;
+
+summary{cursor:pointer}
+
+table{
+  width:100%;
+  border-collapse:collapse;
   font-size:12px;
-  color:var(--muted);
 }
+
+td,th{
+  padding:6px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+}
+
 @media(min-width:800px){
-  body{max-width:1100px;margin:auto}
-  .dashboard{
+  #dash{
     grid-template-columns:repeat(4,minmax(0,1fr));
   }
+
   .grid{
-    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-columns:repeat(4,minmax(0,1fr));
   }
 }
+
 </style>
 </head>
 
 <body>
 
 <h1>CARISTA OBD2 Monitor</h1>
-<small>Ver.0.9 / BLE / Read Only</small>
 
-<section class="panel">
-  <h2>Bluetooth接続</h2>
+<small>
+Ver.1.0 FINAL / Land Cruiser 200 / Read Only
+</small>
 
-  <div class="row">
-    <button id="connect" class="primary">BLE接続</button>
-    <button id="initialize">初期化</button>
-    <button id="disconnect" class="danger">切断</button>
-  </div>
+<!-- Bluetooth接続 -->
 
-  <div class="status">
-    <span id="statusDot" class="dot"></span>
-    <span id="status">未接続</span>
-  </div>
+<section>
 
-  <div id="deviceName" class="muted">Device: --</div>
-  <div id="adapterInfo" class="muted">Adapter: --</div>
-  <div id="protocolInfo" class="muted">Protocol: --</div>
-
-  <hr style="border:0;border-top:1px solid #2b394c">
-
-  <div class="row">
-    <button id="start" class="success">計測開始</button>
-    <button id="stop">計測停止</button>
-    <button id="wakeButton">スリープ防止 OFF</button>
-  </div>
-
-  <p id="liveStatus" class="muted">計測停止中</p>
-
-  <div class="stats">
-    <span>成功: <b id="successCount">0</b></span>
-    <span>エラー: <b id="errorCount">0</b></span>
-    <span id="communication">通信待機中</span>
-  </div>
-</section>
-
-<section class="panel">
-  <h2>メーター表示</h2>
-  <div class="row">
-    <button data-mode="digital">デジタル</button>
-    <button data-mode="analog">アナログ</button>
-    <button data-mode="bar">バー</button>
-  </div>
-</section>
-
-<div id="dashboard" class="dashboard"></div>
-
-<details class="panel">
-  <summary>メーター個別設定</summary>
-
-  <div class="grid">
-    <label>対象メーター
-      <select id="meterTarget"></select>
-    </label>
-
-    <label>表示形式
-      <select id="meterType">
-        <option value="digital">デジタル</option>
-        <option value="analog">アナログ</option>
-        <option value="bar">バー</option>
-      </select>
-    </label>
-
-    <label>サイズ
-      <select id="meterSize">
-        <option value="normal">標準</option>
-        <option value="large">大型</option>
-      </select>
-    </label>
-
-    <label>表示色
-      <input type="color" id="meterColor" value="#38bdf8">
-    </label>
-
-    <label>最小値
-      <input type="number" id="meterMin" step="any">
-    </label>
-
-    <label>最大値
-      <input type="number" id="meterMax" step="any">
-    </label>
-
-    <label>下限警告
-      <input type="number" id="warnLow"
-        step="any" placeholder="未設定">
-    </label>
-
-    <label>上限警告
-      <input type="number" id="warnHigh"
-        step="any" placeholder="未設定">
-    </label>
-  </div>
-
-  <br>
-
-  <div class="row">
-    <button id="saveMeter" class="primary">設定保存</button>
-    <button id="moveUp">表示順 ↑</button>
-    <button id="moveDown">表示順 ↓</button>
-  </div>
-</details>
-
-<details class="panel">
-  <summary>PID設定・カスタムPID</summary>
-
-  <div class="grid">
-    <label>項目名
-      <input id="pidName" placeholder="エンジン回転数">
-    </label>
-
-    <label>コマンド
-      <input id="pidCommand" placeholder="010C">
-    </label>
-
-    <label>単位
-      <input id="pidUnit" placeholder="rpm">
-    </label>
-
-    <label>計算式
-      <input id="pidFormula" placeholder="(A*256+B)/4">
-    </label>
-
-    <label>小数点桁数
-      <input id="pidDecimals" type="number"
-        min="0" max="4" value="1">
-    </label>
-
-    <label>最小値
-      <input id="pidMin" type="number" value="0" step="any">
-    </label>
-
-    <label>最大値
-      <input id="pidMax" type="number" value="100" step="any">
-    </label>
-
-    <label>取得間隔 (ms)
-      <input id="pidInterval" type="number"
-        min="250" value="1000">
-    </label>
-  </div>
-
-  <p class="muted">
-    A～H：ECU応答の各データバイト。
-    例：(A*256+B)/4、A-40、A*100/255
-  </p>
-
-  <div class="row">
-    <button id="savePid" class="primary">PID追加・更新</button>
-    <button id="resetPid">入力クリア</button>
-    <button id="testPid">単独通信テスト</button>
-    <button id="scanPids">標準PID検索</button>
-  </div>
-
-  <pre id="rawResponse">通信結果</pre>
-  <div id="pidList"></div>
-</details>
-
-<details class="panel">
-  <summary>設定バックアップ</summary>
-  <div class="row">
-    <button id="exportSettings">JSON保存</button>
-    <button id="importSettings">JSON読込</button>
-    <button id="resetSettings" class="danger">初期設定に戻す</button>
-  </div>
-  <input type="file" id="settingsFile"
-    accept=".json,application/json" hidden>
-</details>
-
-<details class="panel" open>
-  <summary>通信ログ</summary>
-  <div class="row">
-    <button id="copyLog">コピー</button>
-    <button id="saveLog">保存</button>
-    <button id="clearLog">クリア</button>
-  </div>
-  <pre id="log"></pre>
-</details>
-
-<script>
-"use strict";
-
-/* ========================================
-   BLE / CARISTA
-======================================== */
-
-const SERVICE =
-  "0000fff0-0000-1000-8000-00805f9b34fb";
-
-const RX_UUID =
-  "0000fff1-0000-1000-8000-00805f9b34fb";
-
-const TX_UUID =
-  "0000fff2-0000-1000-8000-00805f9b34fb";
-
-const STORAGE_KEY = "carista_settings_v09";
-
-const $ = id => document.getElementById(id);
-
-const sleep = ms =>
-  new Promise(resolve => setTimeout(resolve,ms));
-
-const encoder = new TextEncoder();
-const decoder = new TextDecoder();
-
-let device = null;
-let server = null;
-let rx = null;
-let tx = null;
-
-let initialized = false;
-let running = false;
-let busy = false;
-let pending = null;
-let session = 0;
-
-let monitorTask = null;
-let rxBuffer = "";
-
-let successCount = 0;
-let errorCount = 0;
-
-let wakeLock = null;
-let wakeRequested = false;
-
-let editingId = null;
-let logs = [];
-
-let data = {};
-let meterSettings = {};
-
-const DEFAULT_PIDS = [
-  {
-    id:"rpm",name:"エンジン回転数",
-    command:"010C",formula:"(A*256+B)/4",
-    unit:"rpm",decimals:0,min:0,max:6000,
-    interval:500,enabled:true,warnHigh:4500
-  },
-  {
-    id:"coolant",name:"冷却水温度",
-    command:"0105",formula:"A-40",
-    unit:"℃",decimals:0,min:0,max:130,
-    interval:2000,enabled:true,warnHigh:110
-  },
-  {
-    id:"adapterVoltage",name:"アダプター電圧",
-    command:"ATRV",formula:"",
-    unit:"V",decimals:1,min:8,max:16,
-    interval:3000,enabled:true,warnLow:11.5
-  },
-  {
-    id:"ecuVoltage",name:"ECU電圧",
-    command:"0142",formula:"(A*256+B)/1000",
-    unit:"V",decimals:1,min:8,max:16,
-    interval:3000,enabled:true,warnLow:11.5
-  },
-  {
-    id:"speed",name:"車速",
-    command:"010D",formula:"A",
-    unit:"km/h",decimals:0,min:0,max:180,
-    interval:500,enabled:true
-  },
-  {
-    id:"load",name:"エンジン負荷率",
-    command:"0104",formula:"A*100/255",
-    unit:"%",decimals:1,min:0,max:100,
-    interval:1000,enabled:true
-  },
-  {
-    id:"intake",name:"吸気温度",
-    command:"010F",formula:"A-40",
-    unit:"℃",decimals:0,min:-20,max:100,
-    interval:3000,enabled:true
-  }
-];
-
-let definitions = clone(DEFAULT_PIDS);
-
-function clone(value){
-  return JSON.parse(JSON.stringify(value));
-}
-
-function normalizeCommand(value){
-  return String(value || "")
-    .replace(/\s/g,"")
-    .toUpperCase();
-}
-
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[c]);
-}
-
-function log(message){
-  const now = new Date().toLocaleTimeString("ja-JP");
-  logs.push(`[${now}] ${message}`);
-
-  if(logs.length > 600){
-    logs = logs.slice(-600);
-  }
-
-  $("log").textContent = logs.join("\n");
-  $("log").scrollTop = $("log").scrollHeight;
-}
-
-function connected(){
-  return Boolean(
-    device && device.gatt &&
-    device.gatt.connected && tx && rx
-  );
-}
-
-function setStatus(message,type=""){
-  $("status").textContent = message;
-  $("statusDot").className = "dot "+type;
-  updateButtons();
-}
-
-function updateButtons(){
-  const online = connected();
-
-  $("connect").disabled = online || busy;
-  $("initialize").disabled =
-    !online || busy || running || !!monitorTask;
-
-  $("disconnect").disabled =
-    !(device && device.gatt && device.gatt.connected);
-
-  $("start").disabled =
-    !online || !initialized || running ||
-    busy || !!monitorTask;
-
-  $("stop").disabled = !running;
-
-  $("testPid").disabled =
-    !online || !initialized || busy ||
-    running || !!monitorTask;
-
-  $("scanPids").disabled =
-    !online || !initialized || busy ||
-    running || !!monitorTask;
-}
-
-function updateCounts(){
-  $("successCount").textContent = successCount;
-  $("errorCount").textContent = errorCount;
-}
-
-/* ========================================
-   BLE受信・切断処理
-======================================== */
-
-function cancelPending(reason){
-  if(!pending)return;
-
-  const current = pending;
-  pending = null;
-
-  clearTimeout(current.timer);
-  current.reject(new Error(reason));
-}
-
-function receive(event){
-  const value = event.target.value;
-
-  if(!value)return;
-
-  rxBuffer += decoder.decode(value);
-
-  while(rxBuffer.includes(">")){
-    const index = rxBuffer.indexOf(">");
-    const response = rxBuffer.slice(0,index);
-    rxBuffer = rxBuffer.slice(index+1);
-
-    if(pending){
-      const current = pending;
-      pending = null;
-      clearTimeout(current.timer);
-      current.resolve(response.trim());
-    }else{
-      log("未要求RX: "+response.trim());
-    }
-  }
-
-  if(rxBuffer.length > 20000){
-    rxBuffer = "";
-    cancelPending("受信バッファ異常");
-  }
-}
-
-function onDisconnected(event){
-  if(event && event.target !== device)return;
-
-  session++;
-  running = false;
-  initialized = false;
-
-  cancelPending("Bluetooth切断");
-
-  if(rx){
-    rx.removeEventListener(
-      "characteristicvaluechanged",receive
-    );
-  }
-
-  rx = null;
-  tx = null;
-  server = null;
-  rxBuffer = "";
-
-  $("liveStatus").textContent = "計測停止中";
-
-  setStatus("Bluetooth切断","error");
-  log("BLE disconnected");
-}
-
-/* ========================================
-   Bluetooth接続
-======================================== */
-
-async function connect(){
-  if(busy || connected())return;
-
-  busy = true;
-  initialized = false;
-  updateButtons();
-
-  try{
-    if(!window.isSecureContext){
-      throw new Error("HTTPS環境が必要です");
-    }
-
-    if(!navigator.bluetooth){
-      throw new Error(
-        "Web Bluetoothが利用できません。" +
-        "beacioの起動状態を確認してください。"
-      );
-    }
-
-    log("BLEデバイス検索開始");
-
-    setStatus("デバイス検索中");
-
-    if(device){
-      device.removeEventListener(
-        "gattserverdisconnected",onDisconnected
-      );
-    }
-
-    device = await navigator.bluetooth.requestDevice({
-      acceptAllDevices:true,
-      optionalServices:[SERVICE]
-    });
-
-    const connectionSession = ++session;
-
-    device.addEventListener(
-      "gattserverdisconnected",onDisconnected
-    );
-
-    $("deviceName").textContent =
-      "Device: "+(device.name || "名称不明");
-
-    log("DEVICE: "+(device.name || device.id));
-
-    setStatus("GATT接続中");
-
-    server = await device.gatt.connect();
-
-    const service =
-      await server.getPrimaryService(SERVICE);
-
-    rx = await service.getCharacteristic(RX_UUID);
-    tx = await service.getCharacteristic(TX_UUID);
-
-    rxBuffer = "";
-
-    rx.addEventListener(
-      "characteristicvaluechanged",receive
-    );
-
-    await rx.startNotifications();
-
-    if(connectionSession !== session || !connected()){
-      throw new Error("接続処理中に切断されました");
-    }
-
-    log("SERVICE: "+SERVICE);
-    log("RX: "+RX_UUID);
-    log("TX: "+TX_UUID);
-    log("BLE READY");
-
-    setStatus("BLE接続完了","connected");
-
-    await initializeAdapter();
-
-  }catch(error){
-    log("CONNECT ERROR: "+error.message);
-
-    initialized = false;
-
-    if(device && device.gatt && device.gatt.connected){
-      device.gatt.disconnect();
-    }
-
-    setStatus(error.message,"error");
-
-  }finally{
-    busy = false;
-    updateButtons();
-  }
-}
-
-async function disconnect(){
-  running = false;
-  initialized = false;
-  session++;
-
-  cancelPending("手動切断");
-
-  if(device && device.gatt && device.gatt.connected){
-    device.gatt.disconnect();
-  }
-
-  onDisconnected();
-
-  setStatus("未接続");
-  log("手動切断完了");
-}
-
-/* ========================================
-   読み取り専用コマンド制限
-======================================== */
-
-const SAFE_AT = new Set([
-  "ATZ","ATI","ATE0","ATL0","ATS0","ATH0",
-  "ATSP0","ATAT1","ATST64","ATRV","ATDP","ATDPN"
-]);
-
-function permitted(command){
-  const cmd = normalizeCommand(command);
-
-  if(SAFE_AT.has(cmd))return true;
-
-  // Mode 01: 標準ライブデータ
-  if(/^01[0-9A-F]{2}$/.test(cmd))return true;
-
-  // Mode 22: 拡張データ読み取り
-  if(/^22[0-9A-F]{4}$/.test(cmd))return true;
-
-  // 書き込み・故障コード消去等は禁止
-  return false;
-}
-
-/* ========================================
-   ELM327コマンド送信
-======================================== */
-
-async function issue(command,timeout=3500){
-  const cmd = normalizeCommand(command);
-
-  if(!permitted(cmd)){
-    throw new Error("許可されていないコマンド: "+cmd);
-  }
-
-  if(!connected()){
-    throw new Error("Bluetooth未接続");
-  }
-
-  if(pending){
-    throw new Error("別の通信処理が実行中です");
-  }
-
-  rxBuffer = "";
-
-  const payload = encoder.encode(cmd+"\r");
-
-  log("TX: "+cmd);
-
-  $("communication").textContent = "送信: "+cmd;
-
-  return new Promise((resolve,reject)=>{
-
-    const request = {
-      resolve:response=>{
-        log("RX: "+response.replace(/[\r\n]+/g," | "));
-        $("communication").textContent = "受信: "+cmd;
-        resolve(response);
-      },
-      reject,
-      timer:null
-    };
-
-    request.timer = setTimeout(()=>{
-      if(pending !== request)return;
-
-      pending = null;
-      rxBuffer = "";
-
-      // 遅延応答を次のPIDと誤認しないように切断
-      initialized = false;
-      running = false;
-
-      reject(new Error("応答タイムアウト: "+cmd));
-
-      if(device && device.gatt.connected){
-        device.gatt.disconnect();
-      }
-    },timeout);
-
-    pending = request;
-
-    Promise.resolve().then(async()=>{
-
-      if(
-        tx.properties.write &&
-        typeof tx.writeValueWithResponse === "function"
-      ){
-        await tx.writeValueWithResponse(payload);
-
-      }else if(
-        tx.properties.writeWithoutResponse &&
-        typeof tx.writeValueWithoutResponse === "function"
-      ){
-        await tx.writeValueWithoutResponse(payload);
-
-      }else{
-        await tx.writeValue(payload);
-      }
-
-    }).catch(error=>{
-
-      if(pending === request){
-        cancelPending(error.message);
-      }
-
-    });
-  });
-}
-
-/* ========================================
-   ELM327初期化
-======================================== */
-
-function validAT(response){
-  return !(
-    response.includes("?") ||
-    /ERROR|UNABLE|STOPPED/i.test(response)
-  );
-}
-
-async function initializeAdapter(){
-
-  initialized = false;
-
-  setStatus("ELM327初期化中","connected");
-
-  const commands = [
-    ["ATZ",8000],
-    ["ATE0",3500],
-    ["ATL0",3500],
-    ["ATS0",3500],
-    ["ATH0",3500],
-    ["ATSP0",3500]
-  ];
-
-  for(const [cmd,timeout] of commands){
-
-    const response = await issue(cmd,timeout);
-
-    if(!validAT(response)){
-      throw new Error("初期化失敗: "+cmd);
-    }
-
-    if(cmd === "ATZ"){
-      await sleep(1000);
-    }else{
-      await sleep(100);
-    }
-  }
-
-  const info = await issue("ATI",3500);
-
-  $("adapterInfo").textContent =
-    "Adapter: "+info.replace(/[\r\n]+/g," ");
-
-  $("protocolInfo").textContent =
-    "Protocol: AUTO";
-
-  initialized = true;
-
-  setStatus("初期化完了・計測可能","connected");
-
-  log("ELM327 INITIALIZED");
-
-  updateButtons();
-}
-
-async function initialize(){
-  if(busy || running || monitorTask)return;
-
-  busy = true;
-  updateButtons();
-
-  try{
-    await initializeAdapter();
-
-  }catch(error){
-    initialized = false;
-    setStatus(error.message,"error");
-    log("INIT ERROR: "+error.message);
-
-  }finally{
-    busy = false;
-    updateButtons();
-  }
-}
-
-/* ========================================
-   PID計算式
-   evalを使わない数式処理
-======================================== */
-
-function calculate(formula,variables){
-
-  const text = String(formula || "")
-    .replace(/\s/g,"")
-    .toUpperCase();
-
-  if(text.length > 160){
-    throw new Error("計算式が長すぎます");
-  }
-
-  const tokens = text.match(
-    /(?:\d+(?:\.\d*)?|\.\d+)|[A-H]|[()+\-*/%]/g
-  ) || [];
-
-  if(tokens.join("") !== text){
-    throw new Error("計算式に使用できない文字があります");
-  }
-
-  let pos = 0;
-
-  function factor(){
-
-    const t = tokens[pos++];
-
-    if(t === "+")return factor();
-    if(t === "-")return -factor();
-
-    if(t === "("){
-      const value = expression();
-
-      if(tokens[pos++] !== ")"){
-        throw new Error("括弧エラー");
-      }
-
-      return value;
-    }
-
-    if(t && /^[A-H]$/.test(t)){
-
-      if(!Number.isFinite(variables[t])){
-        throw new Error("必要なデータバイトが不足");
-      }
-
-      return variables[t];
-    }
-
-    if(t && /^\d*\.?\d+$|^\d+\.$/.test(t)){
-      return Number(t);
-    }
-
-    throw new Error("計算式エラー");
-  }
-
-  function term(){
-
-    let value = factor();
-
-    while(["*","/","%"].includes(tokens[pos])){
-
-      const op = tokens[pos++];
-      const next = factor();
-
-      if(op === "*")value *= next;
-      if(op === "/")value /= next;
-      if(op === "%")value %= next;
-    }
-
-    return value;
-  }
-
-  function expression(){
-
-    let value = term();
-
-    while(["+","-"].includes(tokens[pos])){
-
-      const op = tokens[pos++];
-      const next = term();
-
-      value = op === "+" ? value+next : value-next;
-    }
-
-    return value;
-  }
-
-  const result = expression();
-
-  if(pos !== tokens.length || !Number.isFinite(result)){
-    throw new Error("計算結果が不正です");
-  }
-
-  return result;
-}
-
-/* ========================================
-   ECUレスポンス解析
-======================================== */
-
-function extractPayload(command,response){
-
-  const cmd = normalizeCommand(command);
-
-  const prefix = cmd.startsWith("01")
-    ? "41"+cmd.slice(2)
-    : "62"+cmd.slice(2);
-
-  const lines = response
-    .toUpperCase()
-    .split(/[\r\n]+/)
-    .map(line=>line.replace(/\s/g,""));
-
-  for(const line of lines){
-
-    if(!line || line === cmd)continue;
-    if(!/^[0-9A-F]+$/.test(line))continue;
-
-    const index = line.indexOf(prefix);
-
-    if(index < 0)continue;
-
-    const payload = line.slice(index+prefix.length);
-
-    if(!payload || payload.length % 2 !== 0){
-      continue;
-    }
-
-    return payload.match(/.{2}/g)
-      .map(value=>parseInt(value,16));
-  }
-
-  throw new Error("有効なECU応答なし");
-}
-
-function parsePid(definition,response){
-
-  if(/NO DATA|UNABLE TO CONNECT|STOPPED|BUS ERROR|CAN ERROR/i
-    .test(response)){
-    throw new Error(response.trim());
-  }
-
-  if(definition.command === "ATRV"){
-
-    const match = response.match(/(\d+(?:\.\d+)?)\s*V/i);
-
-    if(!match){
-      throw new Error("電圧応答解析エラー");
-    }
-
-    return Number(match[1]);
-  }
-
-  const bytes = extractPayload(
-    definition.command,response
-  );
-
-  const variables = {};
-
-  bytes.slice(0,8).forEach((byte,index)=>{
-    variables["ABCDEFGH"[index]] = byte;
-  });
-
-  return calculate(definition.formula,variables);
-}
-
-async function queryPid(definition){
-
-  return issue(definition.command,5000);
-}
-
-/* ========================================
-   設定処理
-======================================== */
-
-function validatePid(d){
-
-  const command = normalizeCommand(d.command);
-
-  if(
-    command !== "ATRV" &&
-    !/^01[0-9A-F]{2}$|^22[0-9A-F]{4}$/.test(command)
-  ){
-    throw new Error("PIDコマンドが許可範囲外です");
-  }
-
-  if(!String(d.name || "").trim()){
-    throw new Error("項目名を入力してください");
-  }
-
-  const min = Number(d.min);
-  const max = Number(d.max);
-
-  if(!Number.isFinite(min) ||
-     !Number.isFinite(max) || max <= min){
-    throw new Error("最大値・最小値が不正です");
-  }
-
-  if(command !== "ATRV"){
-
-    calculate(d.formula,{
-      A:10,B:20,C:30,D:40,
-      E:50,F:60,G:70,H:80
-    });
-  }
-
-  return {
-    ...d,
-    command,
-    min,
-    max,
-    decimals:Math.max(
-      0,Math.min(4,Number(d.decimals)||0)
-    ),
-    interval:Math.max(
-      250,Number(d.interval)||1000
-    ),
-    enabled:d.enabled !== false
-  };
-}
-
-function defaultMeter(d){
-
-  return {
-    type:"digital",
-    size:"normal",
-    color:"#38bdf8",
-    min:d.min,
-    max:d.max,
-    warnLow:d.warnLow ?? null,
-    warnHigh:d.warnHigh ?? null
-  };
-}
-
-function meterFor(d){
-
-  if(!meterSettings[d.id]){
-    meterSettings[d.id] = defaultMeter(d);
-  }
-
-  return meterSettings[d.id];
-}
-
-function saveSettings(){
-
-  try{
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        version:"0.9",
-        definitions,
-        meterSettings
-      })
-    );
-
-  }catch(error){
-    log("設定保存 ERROR: "+error.message);
-  }
-}
-
-function validateMeter(d,source){
-
-  const m = {...defaultMeter(d),...source};
-
-  if(!["digital","analog","bar"].includes(m.type)){
-    m.type = "digital";
-  }
-
-  if(!["normal","large"].includes(m.size)){
-    m.size = "normal";
-  }
-
-  if(!/^#[0-9a-f]{6}$/i.test(m.color)){
-    m.color = "#38bdf8";
-  }
-
-  m.min = Number(m.min);
-  m.max = Number(m.max);
-
-  if(!Number.isFinite(m.min) ||
-     !Number.isFinite(m.max) || m.max <= m.min){
-    m.min = d.min;
-    m.max = d.max;
-  }
-
-  for(const key of ["warnLow","warnHigh"]){
-    m[key] = m[key] === null || m[key] === ""
-      ? null : Number(m[key]);
-
-    if(m[key] !== null && !Number.isFinite(m[key])){
-      m[key] = null;
-    }
-  }
-
-  return m;
-}
-
-function applySettings(object){
-
-  if(!Array.isArray(object.definitions)){
-    throw new Error("設定ファイル形式が不正です");
-  }
-
-  const next = object.definitions.map(validatePid);
-
-  const ids = new Set();
-
-  for(const d of next){
-
-    if(!d.id || ids.has(d.id)){
-      throw new Error("PID IDが不正です");
-    }
-
-    ids.add(d.id);
-  }
-
-  const meters = {};
-
-  for(const d of next){
-    meters[d.id] = validateMeter(
-      d,object.meterSettings?.[d.id] || {}
-    );
-  }
-
-  definitions = next;
-  meterSettings = meters;
-}
-
-function loadSettings(){
-
-  try{
-    const source = localStorage.getItem(STORAGE_KEY);
-
-    if(source){
-      applySettings(JSON.parse(source));
-      log("Ver.0.9設定復元完了");
-    }
-
-  }catch(error){
-    log("設定読込 ERROR: "+error.message);
-    definitions = clone(DEFAULT_PIDS);
-    meterSettings = {};
-  }
-}
-
-/* ========================================
-   メーター描画
-======================================== */
-
-function analogGauge(value,m){
-
-  const ratio = Number.isFinite(value)
-    ? Math.max(0,Math.min(
-        1,(value-m.min)/(m.max-m.min)
-      ))
-    : 0;
-
-  const angle = Math.PI*(1-ratio);
-
-  const x = 100+67*Math.cos(angle);
-  const y = 95-67*Math.sin(angle);
-
-  return `
-  <svg class="gauge" viewBox="0 0 200 112">
-    <path d="M20 95 A80 80 0 0 1 180 95"
-      fill="none" stroke="#273649" stroke-width="13"/>
-    <path d="M20 95 A80 80 0 0 1 180 95"
-      fill="none" stroke="${m.color}"
-      stroke-width="13" pathLength="100"
-      stroke-dasharray="${ratio*100} 100"/>
-    <line x1="100" y1="95" x2="${x}" y2="${y}"
-      stroke="${m.color}"
-      stroke-width="4" stroke-linecap="round"/>
-    <circle cx="100" cy="95" r="6" fill="${m.color}"/>
-    <text x="15" y="110" fill="#93a4ba"
-      font-size="10">${m.min}</text>
-    <text x="185" y="110" fill="#93a4ba"
-      font-size="10" text-anchor="end">${m.max}</text>
-  </svg>`;
-}
-
-function render(){
-
-  const html = [];
-
-  for(const d of definitions.filter(x=>x.enabled)){
-
-    const m = meterFor(d);
-    const item = data[d.id] || {};
-
-    const value = item.value;
-    const valid = Number.isFinite(value);
-
-    const stale = !item.time ||
-      Date.now()-item.time >
-        Math.max(8000,d.interval*4);
-
-    const warning = valid && (
-      (m.warnLow !== null && value < m.warnLow) ||
-      (m.warnHigh !== null && value > m.warnHigh)
-    );
-
-    let graphic = "";
-
-    if(m.type === "analog"){
-      graphic = analogGauge(value,m);
-    }
-
-    if(m.type === "bar"){
-
-      const ratio = valid
-        ? Math.max(0,Math.min(
-            100,(value-m.min)/(m.max-m.min)*100
-          ))
-        : 0;
-
-      graphic = `
-      <div class="track">
-        <div class="fill"
-          style="width:${ratio}%;background:${m.color}">
-        </div>
-      </div>
-      <div class="scale">
-        <span>${m.min}</span>
-        <span>${m.max}</span>
-      </div>`;
-    }
-
-    html.push(`
-    <div class="meter ${m.size}
-      ${warning?"warning":""}
-      ${stale?"stale":""}">
-
-      <div class="meter-title">
-        ${escapeHTML(d.name)}
-      </div>
-
-      ${graphic}
-
-      <div class="meter-value"
-        style="color:${warning?"#ef4444":m.color}">
-        ${valid?value.toFixed(d.decimals):"--"}
-      </div>
-
-      <div class="meter-unit">
-        ${escapeHTML(d.unit)}
-      </div>
-
-      <div class="meter-note">
-        ${warning?"警告 / ":""}
-        ${item.error
-          ? escapeHTML(item.error)
-          : stale?"更新待ち":"LIVE"}
-      </div>
-
-    </div>`);
-  }
-
-  $("dashboard").innerHTML =
-    html.join("") || "<p>有効なPIDがありません</p>";
-}
-
-/* ========================================
-   メーター個別設定
-======================================== */
-
-function refreshMeterOptions(){
-
-  const previous = $("meterTarget").value;
-
-  $("meterTarget").innerHTML = definitions
-    .map(d=>`
-      <option value="${escapeHTML(d.id)}">
-        ${escapeHTML(d.name)}
-      </option>
-    `).join("");
-
-  if(definitions.some(d=>d.id === previous)){
-    $("meterTarget").value = previous;
-  }
-
-  loadMeterForm();
-}
-
-function loadMeterForm(){
-
-  const d = definitions.find(
-    item=>item.id === $("meterTarget").value
-  );
-
-  if(!d)return;
-
-  const m = meterFor(d);
-
-  $("meterType").value = m.type;
-  $("meterSize").value = m.size;
-  $("meterColor").value = m.color;
-  $("meterMin").value = m.min;
-  $("meterMax").value = m.max;
-  $("warnLow").value = m.warnLow ?? "";
-  $("warnHigh").value = m.warnHigh ?? "";
-}
-
-function saveMeterForm(){
-
-  const d = definitions.find(
-    item=>item.id === $("meterTarget").value
-  );
-
-  if(!d)return;
-
-  const min = Number($("meterMin").value);
-  const max = Number($("meterMax").value);
-
-  if(max <= min){
-    alert("最大値は最小値より大きくしてください");
-    return;
-  }
-
-  const low = $("warnLow").value === ""
-    ? null : Number($("warnLow").value);
-
-  const high = $("warnHigh").value === ""
-    ? null : Number($("warnHigh").value);
-
-  if(low !== null && high !== null && low >= high){
-    alert("警告値の上下限を確認してください");
-    return;
-  }
-
-  meterSettings[d.id] = validateMeter(d,{
-    type:$("meterType").value,
-    size:$("meterSize").value,
-    color:$("meterColor").value,
-    min,max,warnLow:low,warnHigh:high
-  });
-
-  saveSettings();
-  render();
-}
-
-function moveMeter(direction){
-
-  const id = $("meterTarget").value;
-
-  const index = definitions.findIndex(d=>d.id===id);
-
-  const target = index+direction;
-
-  if(index < 0 || target < 0 ||
-     target >= definitions.length)return;
-
-  [definitions[index],definitions[target]] =
-    [definitions[target],definitions[index]];
-
-  saveSettings();
-  refreshMeterOptions();
-  renderPidList();
-  render();
-}
-
-/* ========================================
-   PID設定画面
-======================================== */
-
-function formPid(){
-
-  return validatePid({
-    id:editingId ||
-      "pid_"+Date.now()+"_"+Math.random().toString(16).slice(2),
-
-    name:$("pidName").value.trim(),
-    command:$("pidCommand").value,
-    unit:$("pidUnit").value,
-    formula:$("pidFormula").value,
-    decimals:$("pidDecimals").value,
-    min:$("pidMin").value,
-    max:$("pidMax").value,
-    interval:$("pidInterval").value,
-    enabled:true
-  });
-}
-
-function resetForm(){
-
-  editingId = null;
-
-  $("pidName").value = "";
-  $("pidCommand").value = "";
-  $("pidUnit").value = "";
-  $("pidFormula").value = "";
-  $("pidDecimals").value = 1;
-  $("pidMin").value = 0;
-  $("pidMax").value = 100;
-  $("pidInterval").value = 1000;
-}
-
-function editPid(id){
-
-  const d = definitions.find(item=>item.id===id);
-
-  if(!d)return;
-
-  editingId = id;
-
-  $("pidName").value = d.name;
-  $("pidCommand").value = d.command;
-  $("pidUnit").value = d.unit;
-  $("pidFormula").value = d.formula;
-  $("pidDecimals").value = d.decimals;
-  $("pidMin").value = d.min;
-  $("pidMax").value = d.max;
-  $("pidInterval").value = d.interval;
-}
-
-function savePid(){
-
-  if(running || busy || monitorTask){
-    alert("計測停止後に変更してください");
-    return;
-  }
-
-  try{
-    const d = formPid();
-
-    const index = definitions.findIndex(
-      item=>item.id===d.id
-    );
-
-    if(index >= 0){
-      definitions[index] = d;
-      delete data[d.id];
-    }else{
-      definitions.push(d);
-    }
-
-    saveSettings();
-    resetForm();
-    renderPidList();
-    refreshMeterOptions();
-    render();
-
-    log("PID設定保存: "+d.name);
-
-  }catch(error){
-    alert(error.message);
-  }
-}
-
-function renderPidList(){
-
-  $("pidList").innerHTML = "";
-
-  for(const d of definitions){
-
-    const row = document.createElement("div");
-    row.className = "pid-row";
-
-    const title = document.createElement("div");
-
-    title.textContent =
-      `${d.name} / ${d.command} / ${d.unit}`;
-
-    const controls = document.createElement("div");
-    controls.className = "row";
-
-    const toggle = document.createElement("button");
-
-    toggle.textContent =
-      d.enabled ? "有効" : "無効";
-
-    toggle.onclick = ()=>{
-
-      d.enabled = !d.enabled;
-
-      saveSettings();
-      renderPidList();
-      render();
-    };
-
-    const edit = document.createElement("button");
-    edit.textContent = "編集";
-    edit.onclick = ()=>editPid(d.id);
-
-    const remove = document.createElement("button");
-    remove.textContent = "削除";
-
-    remove.onclick = ()=>{
-
-      if(running || busy || monitorTask){
-        alert("計測停止後に削除してください");
-        return;
-      }
-
-      if(!confirm(d.name+"を削除しますか？"))return;
-
-      definitions = definitions.filter(
-        item=>item.id!==d.id
-      );
-
-      delete meterSettings[d.id];
-      delete data[d.id];
-
-      saveSettings();
-      refreshMeterOptions();
-      renderPidList();
-      render();
-    };
-
-    controls.append(toggle,edit,remove);
-    row.append(title,controls);
-
-    $("pidList").append(row);
-  }
-}
-
-/* ========================================
-   PID単独テスト
-======================================== */
-
-async function testPid(){
-
-  if(busy || running || monitorTask)return;
-
-  busy = true;
-  updateButtons();
-
-  try{
-    const d = formPid();
-
-    const response = await queryPid(d);
-
-    $("rawResponse").textContent = response;
-
-    const value = parsePid(d,response);
-
-    $("rawResponse").textContent +=
-      "\n\n計算結果: "+
-      value.toFixed(d.decimals)+" "+d.unit;
-
-  }catch(error){
-
-    $("rawResponse").textContent +=
-      "\nERROR: "+error.message;
-
-    log("TEST ERROR: "+error.message);
-
-  }finally{
-
-    busy = false;
-    updateButtons();
-  }
-}
-
-/* ========================================
-   標準対応PID検索
-======================================== */
-
-async function scanPids(){
-
-  if(busy || running || monitorTask)return;
-
-  busy = true;
-  updateButtons();
-
-  const supported = [];
-
-  try{
-
-    for(let base=0;base<=0xC0;base+=0x20){
-
-      const command =
-        "01"+base.toString(16)
-        .padStart(2,"0").toUpperCase();
-
-      const response = await issue(command,8000);
-
-      const bytes = extractPayload(command,response);
-
-      if(bytes.length < 4){
-        throw new Error("対応PID応答不足");
-      }
-
-      for(let i=0;i<32;i++){
-
-        const byte = bytes[Math.floor(i/8)];
-
-        if(byte & (0x80>>(i%8))){
-
-          const pid = base+i+1;
-
-          supported.push(
-            "01"+pid.toString(16)
-            .padStart(2,"0").toUpperCase()
-          );
-        }
-      }
-
-      if(!(bytes[3]&1))break;
-
-      await sleep(150);
-    }
-
-    $("rawResponse").textContent =
-      "対応PID一覧\n\n"+supported.join(", ");
-
-    log("PID SCAN COMPLETE");
-
-  }catch(error){
-
-    $("rawResponse").textContent =
-      "取得済みPID:\n"+supported.join(", ")+
-      "\n\nERROR: "+error.message;
-
-    log("SCAN ERROR: "+error.message);
-
-  }finally{
-
-    busy = false;
-    updateButtons();
-  }
-}
-
-/* ========================================
-   リアルタイム計測
-======================================== */
-
-async function monitor(token){
-
-  const nextDue = new Map();
-
-  while(
-    running &&
-    initialized &&
-    connected() &&
-    token === session
-  ){
-
-    const active = definitions.filter(d=>d.enabled);
-
-    if(active.length === 0){
-      await sleep(300);
-      continue;
-    }
-
-    const now = Date.now();
-
-    const ready = active
-      .filter(d=>(nextDue.get(d.id)||0)<=now)
-      .sort((a,b)=>
-        (nextDue.get(a.id)||0)-
-        (nextDue.get(b.id)||0)
-      );
-
-    if(ready.length === 0){
-      await sleep(60);
-      continue;
-    }
-
-    const d = ready[0];
-
-    try{
-
-      const response = await queryPid(d);
-
-      if(token !== session || !running)break;
-
-      const value = parsePid(d,response);
-
-      data[d.id] = {
-        value,
-        time:Date.now(),
-        error:null
-      };
-
-      successCount++;
-
-    }catch(error){
-
-      if(token !== session || !running)break;
-
-      errorCount++;
-
-      data[d.id] = {
-        ...(data[d.id]||{}),
-        error:error.message
-      };
-
-      log("PID ERROR "+d.command+": "+error.message);
-
-      // 非対応PID等は再試行間隔を延ばす
-      nextDue.set(d.id,Date.now()+10000);
-
-      updateCounts();
-      render();
-
-      await sleep(150);
-      continue;
-    }
-
-    nextDue.set(d.id,Date.now()+d.interval);
-
-    updateCounts();
-    render();
-
-    await sleep(70);
-  }
-}
-
-function startMonitor(){
-
-  if(
-    !initialized || !connected() ||
-    running || busy || monitorTask
-  )return;
-
-  running = true;
-
-  successCount = 0;
-  errorCount = 0;
-
-  updateCounts();
-
-  $("liveStatus").textContent = "リアルタイム計測中";
-
-  log("MONITOR START");
-
-  updateButtons();
-
-  monitorTask = monitor(session)
-    .catch(error=>{
-      log("MONITOR ERROR: "+error.message);
-    })
-    .finally(()=>{
-      monitorTask = null;
-      running = false;
-
-      $("liveStatus").textContent = "計測停止中";
-
-      updateButtons();
-    });
-}
-
-function stopMonitor(){
-
-  running = false;
-
-  $("liveStatus").textContent = "計測停止中";
-
-  log("MONITOR STOP");
-
-  updateButtons();
-}
-
-/* ========================================
-   スリープ防止
-======================================== */
-
-async function requestWakeLock(){
-
-  if(!wakeRequested || document.hidden)return;
-
-  if(!("wakeLock" in navigator)){
-
-    wakeRequested = false;
-
-    $("wakeButton").textContent =
-      "スリープ防止 非対応";
-
-    log("Wake Lock API非対応");
-
-    return;
-  }
-
-  try{
-
-    wakeLock = await navigator.wakeLock.request("screen");
-
-    $("wakeButton").textContent = "スリープ防止 ON";
-
-    wakeLock.addEventListener("release",()=>{
-
-      $("wakeButton").textContent =
-        wakeRequested
-          ? "スリープ防止 待機"
-          : "スリープ防止 OFF";
-    });
-
-  }catch(error){
-
-    $("wakeButton").textContent = "スリープ防止 失敗";
-
-    log("WAKE LOCK ERROR: "+error.message);
-  }
-}
-
-async function toggleWakeLock(){
-
-  wakeRequested = !wakeRequested;
-
-  if(wakeRequested){
-
-    await requestWakeLock();
-
-  }else{
-
-    if(wakeLock){
-      await wakeLock.release();
-      wakeLock = null;
-    }
-
-    $("wakeButton").textContent =
-      "スリープ防止 OFF";
-  }
-}
-
-document.addEventListener("visibilitychange",()=>{
-
-  if(!document.hidden && wakeRequested){
-    requestWakeLock();
-  }
-});
-
-/* ========================================
-   バックアップ・ログ保存
-======================================== */
-
-function downloadFile(name,content,type){
-
-  const blob = new Blob([content],{type});
-
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = name;
-
-  document.body.appendChild(link);
-
-  link.click();
-  link.remove();
-
-  setTimeout(()=>URL.revokeObjectURL(url),3000);
-}
-
-function exportSettings(){
-
-  downloadFile(
-    "carista_settings_v09.json",
-    JSON.stringify({
-      version:"0.9",
-      definitions,
-      meterSettings
-    },null,2),
-    "application/json"
-  );
-}
-
-async function importSettings(event){
-
-  const file = event.target.files[0];
-
-  if(!file)return;
-
-  try{
-
-    if(running || busy || monitorTask){
-      throw new Error("計測停止後に読み込んでください");
-    }
-
-    applySettings(JSON.parse(await file.text()));
-
-    data = {};
-
-    saveSettings();
-    refreshMeterOptions();
-    renderPidList();
-    render();
-
-    log("設定インポート完了");
-
-  }catch(error){
-
-    alert("読込エラー: "+error.message);
-
-  }finally{
-
-    event.target.value = "";
-  }
-}
-
-async function copyLog(){
-
-  try{
-
-    await navigator.clipboard.writeText(logs.join("\n"));
-
-    alert("ログをコピーしました");
-
-  }catch(error){
-
-    alert("コピーできません。ログを選択してコピーしてください");
-  }
-}
-
-function resetSettings(){
-
-  if(running || busy || monitorTask){
-
-    alert("計測停止後に実行してください");
-
-    return;
-  }
-
-  if(!confirm("すべての設定を初期状態に戻しますか？")){
-    return;
-  }
-
-  definitions = clone(DEFAULT_PIDS);
-  meterSettings = {};
-  data = {};
-
-  saveSettings();
-  resetForm();
-  refreshMeterOptions();
-  renderPidList();
-  render();
-}
-
-/* ========================================
-   ボタンイベント登録
-======================================== */
-
-$("connect").addEventListener("click",connect);
-
-$("disconnect").addEventListener("click",disconnect);
-
-$("initialize").addEventListener("click",initialize);
-
-$("start").addEventListener("click",startMonitor);
-
-$("stop").addEventListener("click",stopMonitor);
-
-$("wakeButton").addEventListener("click",toggleWakeLock);
-
-$("meterTarget").addEventListener("change",loadMeterForm);
-
-$("saveMeter").addEventListener("click",saveMeterForm);
-
-$("moveUp").addEventListener("click",()=>moveMeter(-1));
-
-$("moveDown").addEventListener("click",()=>moveMeter(1));
-
-$("savePid").addEventListener("click",savePid);
-
-$("resetPid").addEventListener("click",resetForm);
-
-$("testPid").addEventListener("click",testPid);
-
-$("scanPids").addEventListener("click",scanPids);
-
-$("exportSettings").addEventListener(
-  "click",exportSettings
-);
-
-$("importSettings").addEventListener("click",()=>{
-  $("settingsFile").click();
-});
-
-$("settingsFile").addEventListener(
-  "change",importSettings
-);
-
-$("resetSettings").addEventListener(
-  "click",resetSettings
-);
-
-$("copyLog").addEventListener("click",copyLog);
-
-$("saveLog").addEventListener("click",()=>{
-
-  downloadFile(
-    "carista_communication_log.txt",
-    logs.join("\n"),
-    "text/plain"
-  );
-});
-
-$("clearLog").addEventListener("click",()=>{
-
-  logs = [];
-  $("log").textContent = "";
-});
-
-document.querySelectorAll("[data-mode]")
-  .forEach(button=>{
-
-    button.addEventListener("click",()=>{
-
-      const mode = button.dataset.mode;
-
-      for(const d of definitions){
-        meterFor(d).type = mode;
-      }
-
-      document.querySelectorAll("[data-mode]")
-        .forEach(b=>b.classList.toggle(
-          "active",b===button
-        ));
-
-      saveSettings();
-      loadMeterForm();
-      render();
-    });
-  });
-
-/* ========================================
-   エラー監視
-======================================== */
-
-window.addEventListener("error",event=>{
-
-  log("JS ERROR: "+event.message);
-});
-
-window.addEventListener("unhandledrejection",event=>{
-
-  log("PROMISE ERROR: "+String(event.reason));
-});
-
-/* ========================================
-   アプリ起動
-======================================== */
-
-function boot(){
-
-  loadSettings();
-
-  resetForm();
-
-  refreshMeterOptions();
-
-  renderPidList();
-
-  render();
-
-  updateCounts();
-
-  updateButtons();
-
-  log("CARISTA OBD2 Monitor Ver.0.9");
-
-  log("JavaScript startup OK");
-
-  log("HTTPS: "+window.isSecureContext);
-
-  log("Web Bluetooth: "+Boolean(navigator.bluetooth));
-
-  log("CARISTA BLE connection ready");
-
-  setInterval(render,1000);
-}
-
-boot();
-
-</script>
- <script>
-"use strict";
-
-/* =========================================
-   CARISTA OBD2 Monitor Ver.0.10
-   PID Library Extension
-========================================= */
-
-const V10_KEY = "carista_supported_pid_v010";
-
-const PID_LIBRARY = [
-
-/* エンジン */
-
-["0104","エンジン負荷率","エンジン",
- "%","A*100/255",1,0,100,1500],
-
-["0105","冷却水温度","エンジン",
- "℃","A-40",0,-40,130,5000],
-
-["010C","エンジン回転数","エンジン",
- "rpm","(A*256+B)/4",0,0,6000,500],
-
-["010E","点火時期","エンジン",
- "°","A/2-64",1,-64,64,2000],
-
-["010F","吸気温度","エンジン",
- "℃","A-40",0,-40,100,5000],
-
-["0110","吸入空気流量","エンジン",
- "g/s","(A*256+B)/100",2,0,400,1500],
-
-["0111","スロットル開度","エンジン",
- "%","A*100/255",1,0,100,1000],
-
-["011F","エンジン始動後経過時間","エンジン",
- "秒","A*256+B",0,0,65535,5000],
-
-["0143","絶対エンジン負荷率","エンジン",
- "%","(A*256+B)*100/255",1,0,200,2000],
-
-["0145","相対スロットル開度","エンジン",
- "%","A*100/255",1,0,100,1000],
-
-["015C","エンジンオイル温度","エンジン",
- "℃","A-40",0,-40,150,5000],
-
-["015E","エンジン燃料消費量","エンジン",
- "L/h","(A*256+B)/20",2,0,100,2000],
-
-["0163","エンジン基準トルク","エンジン",
- "Nm","A*256+B",0,0,1000,10000],
-
-/* 走行 */
-
-["010D","車速","走行",
- "km/h","A",0,0,180,500],
-
-["0121","警告灯点灯後走行距離","走行",
- "km","A*256+B",0,0,65535,10000],
-
-["0131","故障コード消去後走行距離","走行",
- "km","A*256+B",0,0,65535,10000],
-
-["0149","アクセルペダル位置D","走行",
- "%","A*100/255",1,0,100,1000],
-
-["014A","アクセルペダル位置E","走行",
- "%","A*100/255",1,0,100,1000],
-
-["014B","アクセルペダル位置F","走行",
- "%","A*100/255",1,0,100,1000],
-
-["015A","相対アクセルペダル位置","走行",
- "%","A*100/255",1,0,100,1000],
-
-/* 燃料 */
-
-["0106","短期燃料補正 Bank1","燃料",
- "%","(A-128)*100/128",1,-100,100,3000],
-
-["0107","長期燃料補正 Bank1","燃料",
- "%","(A-128)*100/128",1,-100,100,3000],
-
-["0108","短期燃料補正 Bank2","燃料",
- "%","(A-128)*100/128",1,-100,100,3000],
-
-["0109","長期燃料補正 Bank2","燃料",
- "%","(A-128)*100/128",1,-100,100,3000],
-
-["010A","燃料圧力","燃料",
- "kPa","A*3",0,0,765,3000],
-
-["0122","燃料レール相対圧力","燃料",
- "kPa","(A*256+B)*0.079",1,0,5200,3000],
-
-["0123","燃料レール圧力","燃料",
- "kPa","(A*256+B)*10",0,0,655350,3000],
-
-["012F","燃料残量","燃料",
- "%","A*100/255",1,0,100,10000],
-
-["0144","指令当量比","燃料",
- "","(A*256+B)/32768",3,0,2,3000],
-
-["0159","燃料レール絶対圧力","燃料",
- "kPa","(A*256+B)*10",0,0,655350,3000],
-
-/* 温度・圧力 */
-
-["010B","吸気マニホールド絶対圧力","温度・圧力",
- "kPa","A",0,0,255,2000],
-
-["0133","大気圧","温度・圧力",
- "kPa","A",0,0,120,10000],
-
-["013C","触媒温度 B1S1","温度・圧力",
- "℃","(A*256+B)/10-40",1,-40,1200,5000],
-
-["013D","触媒温度 B2S1","温度・圧力",
- "℃","(A*256+B)/10-40",1,-40,1200,5000],
-
-["013E","触媒温度 B1S2","温度・圧力",
- "℃","(A*256+B)/10-40",1,-40,1200,5000],
-
-["013F","触媒温度 B2S2","温度・圧力",
- "℃","(A*256+B)/10-40",1,-40,1200,5000],
-
-["0146","外気温度","温度・圧力",
- "℃","A-40",0,-40,60,10000],
-
-/* 電源 */
-
-["ATRV","アダプター電圧","電源",
- "V","",1,8,16,5000],
-
-["0142","ECU電源電圧","電源",
- "V","(A*256+B)/1000",2,8,16,3000],
-
-/* トルク */
-
-["0161","ドライバー要求トルク率","トルク",
- "%","A-125",0,-125,130,1500],
-
-["0162","実エンジントルク率","トルク",
- "%","A-125",0,-125,130,1500]
-
-].map(p=>({
-  command:p[0],
-  name:p[1],
-  category:p[2],
-  unit:p[3],
-  formula:p[4],
-  decimals:p[5],
-  min:p[6],
-  max:p[7],
-  interval:p[8]
-}));
-
-/* =========================================
-   対応PID管理
-========================================= */
-
-let supportedV10 = new Set(["ATRV"]);
-let checkedV10 = new Set();
-let testedV10 = new Set();
-
-let lastScanV10 = "";
-
-function loadSupportV10(){
-
-  try{
-
-    const saved = JSON.parse(
-      localStorage.getItem(V10_KEY) || "{}"
-    );
-
-    supportedV10 = new Set([
-      "ATRV",
-      ...(saved.supported || [])
-    ]);
-
-    checkedV10 = new Set(saved.checked || []);
-
-    testedV10 = new Set(saved.tested || []);
-
-    lastScanV10 = saved.date || "";
-
-  }catch(error){
-
-    log("PID CACHE ERROR: "+error.message);
-  }
-}
-
-function saveSupportV10(){
-
-  try{
-
-    localStorage.setItem(V10_KEY,JSON.stringify({
-      supported:[...supportedV10],
-      checked:[...checkedV10],
-      tested:[...testedV10],
-      date:lastScanV10
-    }));
-
-  }catch(error){
-
-    log("PID CACHE SAVE ERROR: "+error.message);
-  }
-}
-
-function supportStatusV10(command){
-
-  if(testedV10.has(command)){
-    return "実測確認済";
-  }
-
-  if(supportedV10.has(command)){
-    return "対応";
-  }
-
-  if(checkedV10.has(command)){
-    return "非対応";
-  }
-
-  return "未確認";
-}
-
-function isSupportedV10(command){
-
-  return supportedV10.has(command) ||
-    testedV10.has(command);
-}
-
-function isAddedV10(command){
-
-  return definitions.some(
-    d=>normalizeCommand(d.command)===command
-  );
-}
-
-/* =========================================
-   UI追加
-========================================= */
-
-const libraryV10 = document.createElement("section");
-
-libraryV10.className = "panel";
-
-libraryV10.innerHTML = `
-<h2>車両情報ライブラリ</h2>
-
-<p class="muted">
-車両から取得可能な情報を検索し、
-メーターに追加します。
-</p>
+<h2>接続・計測</h2>
 
 <div class="row">
-  <button id="v10Scan"
-    class="primary">
-    車両対応PID自動検索
-  </button>
 
-  <button id="v10Clear">
-    検索結果クリア
-  </button>
+<button id="connect" class="primary">
+BLE接続
+</button>
+
+<button id="init">
+初期化
+</button>
+
+<button id="disconnect" class="danger">
+切断
+</button>
+
+<button id="start" class="good">
+計測開始
+</button>
+
+<button id="stop">
+停止
+</button>
+
+<button id="wake">
+スリープ防止 OFF
+</button>
+
 </div>
 
-<p id="v10ScanStatus" class="muted">
-未検索
-</p>
+<p id="status">未接続</p>
+
+<small id="stats"></small>
+
+</section>
+
+<!-- 車両情報ライブラリ -->
+
+<section>
+
+<h2>車両情報ライブラリ</h2>
+
+<div class="row">
+
+<button id="scan" class="primary">
+車両対応PID検索
+</button>
+
+<button id="clearSupport">
+検索結果リセット
+</button>
+
+</div>
+
+<p id="summary"></p>
 
 <div class="grid">
 
-<label>カテゴリー
-<select id="v10Category">
-<option value="all">すべて</option>
-<option>エンジン</option>
-<option>走行</option>
-<option>燃料</option>
-<option>温度・圧力</option>
-<option>電源</option>
-<option>トルク</option>
-</select>
+<label>
+カテゴリー
+<select id="category"></select>
 </label>
 
-<label>対応状況
-<select id="v10Filter">
-<option value="supported">対応情報のみ</option>
-<option value="all">すべての候補</option>
-<option value="unknown">未確認のみ</option>
+<label>
+対応状況
+
+<select id="filter">
+
+<option value="supported">
+対応・実測済
+</option>
+
+<option value="all">
+全候補
+</option>
+
+<option value="unknown">
+未確認
+</option>
+
 </select>
 </label>
 
@@ -2467,625 +265,3161 @@ libraryV10.innerHTML = `
 
 <br>
 
-<label>追加する車両情報
-<select id="v10Select"></select>
+<label>
+追加する車両情報
+
+<select id="choice"></select>
+
 </label>
 
-<p id="v10Info" class="muted">
-情報を選択してください
-</p>
+<p id="info"></p>
 
 <div class="row">
-  <button id="v10Test">取得テスト</button>
 
-  <button id="v10Add" class="success">
-    メーターに追加
-  </button>
+<button id="test">
+取得テスト
+</button>
+
+<button id="add" class="good">
+メーターに追加
+</button>
+
 </div>
 
-<pre id="v10Result">通信結果</pre>
+<pre id="result">
+検索結果は実車ログを初期値として収録しています。
+</pre>
 
 <details>
-  <summary>取得可能情報の一覧</summary>
-  <div id="v10List"></div>
+
+<summary>
+取得可能情報の一覧
+</summary>
+
+<div id="list"></div>
+
 </details>
-`;
 
-$("dashboard").before(libraryV10);
+</section>
 
-/* =========================================
-   ライブラリ表示
-========================================= */
+<!-- メーター表示 -->
 
-function renderLibraryV10(){
+<section>
 
-  const category = $("v10Category").value;
-  const filter = $("v10Filter").value;
+<h2>メーター表示形式</h2>
 
-  const old = $("v10Select").value;
+<div class="row">
 
-  let items = PID_LIBRARY.filter(p=>{
+<button data-mode="digital">
+デジタル
+</button>
 
-    if(category!=="all" &&
-       p.category!==category)return false;
+<button data-mode="analog">
+アナログ
+</button>
 
-    if(filter==="supported"){
-      return isSupportedV10(p.command);
+<button data-mode="bar">
+バー
+</button>
+
+</div>
+
+</section>
+
+<div id="dash"></div>
+
+<!-- メーター個別設定 -->
+
+<details>
+
+<summary>
+メーター個別設定・表示順
+</summary>
+
+<br>
+
+<div class="grid">
+
+<label>
+対象メーター
+<select id="target"></select>
+</label>
+
+<label>
+表示形式
+<select id="type">
+<option value="digital">デジタル</option>
+<option value="analog">アナログ</option>
+<option value="bar">バー</option>
+</select>
+</label>
+
+<label>
+サイズ
+<select id="size">
+<option value="normal">標準</option>
+<option value="large">大型</option>
+</select>
+</label>
+
+<label>
+表示色
+<input id="color" type="color">
+</label>
+
+<label>
+最小値
+<input id="min" type="number" step="any">
+</label>
+
+<label>
+最大値
+<input id="max" type="number" step="any">
+</label>
+
+<label>
+下限警告
+<input id="low" type="number" step="any">
+</label>
+
+<label>
+上限警告
+<input id="high" type="number" step="any">
+</label>
+
+<label>
+取得間隔 ms
+<input id="interval" type="number" min="250">
+</label>
+
+<label>
+表示設定
+
+<select id="enabled">
+
+<option value="true">表示</option>
+<option value="false">非表示</option>
+
+</select>
+</label>
+
+</div>
+
+<br>
+
+<div class="row">
+
+<button id="saveMeter" class="primary">
+設定保存
+</button>
+
+<button id="up">
+表示順 ↑
+</button>
+
+<button id="down">
+表示順 ↓
+</button>
+
+<button id="remove" class="danger">
+削除
+</button>
+
+</div>
+
+</details>
+
+<!-- カスタムPID -->
+
+<details>
+
+<summary>
+カスタムPID設定
+</summary>
+
+<br>
+
+<div class="grid">
+
+<label>
+名称
+<input id="cn">
+</label>
+
+<label>
+コマンド
+<input id="cc" placeholder="22XXXX">
+</label>
+
+<label>
+単位
+<input id="cu">
+</label>
+
+<label>
+計算式 A～H
+<input id="cf" placeholder="A-40">
+</label>
+
+<label>
+小数点桁数
+<input id="cd" type="number" value="1">
+</label>
+
+<label>
+最小値
+<input id="cl" type="number" value="0">
+</label>
+
+<label>
+最大値
+<input id="ch" type="number" value="100">
+</label>
+
+</div>
+
+<br>
+
+<button id="custom" class="primary">
+追加・更新
+</button>
+
+<p>
+標準Mode01および拡張Mode22の単一応答に対応。
+専用CANヘッダーおよび複数フレーム解析は対象外。
+</p>
+
+</details>
+
+<!-- 設定バックアップ -->
+
+<details>
+
+<summary>
+設定バックアップ
+</summary>
+
+<br>
+
+<div class="row">
+
+<button id="export">
+JSON保存
+</button>
+
+<button id="import">
+JSON読込
+</button>
+
+<button id="reset" class="danger">
+初期設定に戻す
+</button>
+
+<input id="file" type="file" accept=".json" hidden>
+
+</div>
+
+</details>
+
+<!-- 通信ログ -->
+
+<details>
+
+<summary>
+通信ログ
+</summary>
+
+<br>
+
+<div class="row">
+
+<button id="copy">
+コピー
+</button>
+
+<button id="download">
+保存
+</button>
+
+<button id="clear">
+クリア
+</button>
+
+</div>
+
+<pre id="log"></pre>
+
+</details>
+
+<script>
+
+"use strict";
+
+/* ========================================
+   基本設定
+======================================== */
+
+const $ = id => document.getElementById(id);
+
+const sleep = ms =>
+  new Promise(resolve=>setTimeout(resolve,ms));
+
+const esc = x =>
+  String(x??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+
+const uuid = x =>
+  `0000${x}-0000-1000-8000-00805f9b34fb`;
+
+const SERVICE = uuid("fff0");
+const RX = uuid("fff1");
+const TX = uuid("fff2");
+
+const norm = x =>
+  String(x??"").replace(/\s/g,"").toUpperCase();
+
+const KEY = "carista_settings_v10_final";
+
+const SUPKEY = "carista_support_v10_final";
+
+/* ========================================
+   PIDライブラリ
+======================================== */
+
+const raw = [
+
+/* エンジン・吸気 */
+
+["04","エンジン負荷率","エンジン",
+ "%","A*100/255",1,0,100,1500],
+
+["05","冷却水温度","温度",
+ "℃","A-40",0,-40,130,5000],
+
+["06","短期燃料補正 B1","燃料",
+ "%","(A-128)*100/128",1,-100,100],
+
+["07","長期燃料補正 B1","燃料",
+ "%","(A-128)*100/128",1,-100,100],
+
+["08","短期燃料補正 B2","燃料",
+ "%","(A-128)*100/128",1,-100,100],
+
+["09","長期燃料補正 B2","燃料",
+ "%","(A-128)*100/128",1,-100,100],
+
+["0A","燃料圧力","燃料",
+ "kPa","A*3",0,0,765],
+
+["0B","吸気マニホールド絶対圧","圧力",
+ "kPa","A",0,0,255],
+
+["0C","エンジン回転数","エンジン",
+ "rpm","(A*256+B)/4",0,0,6000,500],
+
+["0D","車速","走行",
+ "km/h","A",0,0,180,500],
+
+["0E","点火時期","エンジン",
+ "°","A/2-64",1,-64,64],
+
+["0F","吸気温度","温度",
+ "℃","A-40",0,-40,100,5000],
+
+["10","吸入空気流量","エンジン",
+ "g/s","(A*256+B)/100",2,0,400],
+
+["11","スロットル開度","エンジン",
+ "%","A*100/255",1,0,100,1000],
+
+["12","二次空気供給状態","診断",
+ "","A",0,0,255],
+
+["13","酸素センサー配置","診断",
+ "","A",0,0,255],
+
+["15","O2センサー2 電圧","排気",
+ "V","A/200",3,0,1.275],
+
+["19","O2センサー6 電圧","排気",
+ "V","A/200",3,0,1.275],
+
+["1C","OBD規格コード","診断",
+ "","A",0,0,255],
+
+["1F","始動後経過時間","エンジン",
+ "秒","A*256+B",0,0,65535],
+
+["21","MIL点灯後走行距離","診断",
+ "km","A*256+B",0,0,65535],
+
+["22","燃料レール相対圧","燃料",
+ "kPa","(A*256+B)*0.079",1,0,5200],
+
+["23","燃料レール圧","燃料",
+ "kPa","(A*256+B)*10",0,0,655350],
+
+["24","広帯域O2 B1S1 当量比","排気",
+ "","(A*256+B)/32768",3,0,2],
+
+["28","広帯域O2 センサー5 当量比","排気",
+ "","(A*256+B)/32768",3,0,2],
+
+["2C","指令EGR","排気",
+ "%","A*100/255",1,0,100],
+
+["2E","指令蒸発ガスパージ","燃料",
+ "%","A*100/255",1,0,100],
+
+["2F","燃料残量","燃料",
+ "%","A*100/255",1,0,100],
+
+["30","故障消去後暖機回数","診断",
+ "回","A",0,0,255],
+
+["31","故障消去後走行距離","診断",
+ "km","A*256+B",0,0,65535],
+
+["33","大気圧","圧力",
+ "kPa","A",0,0,120],
+
+["34","広帯域O2 センサー1 当量比","排気",
+ "","(A*256+B)/32768",3,0,2],
+
+["38","広帯域O2 センサー5 当量比","排気",
+ "","(A*256+B)/32768",3,0,2],
+
+["3C","触媒温度 B1S1","温度",
+ "℃","(A*256+B)/10-40",1,-40,1200],
+
+["3D","触媒温度 B2S1","温度",
+ "℃","(A*256+B)/10-40",1,-40,1200],
+
+["3E","触媒温度 B1S2","温度",
+ "℃","(A*256+B)/10-40",1,-40,1200],
+
+["3F","触媒温度 B2S2","温度",
+ "℃","(A*256+B)/10-40",1,-40,1200],
+
+["42","ECU電圧","電源",
+ "V","(A*256+B)/1000",2,8,16],
+
+["43","絶対エンジン負荷率","エンジン",
+ "%","(A*256+B)*100/255",1,0,250],
+
+["44","指令当量比","燃料",
+ "","(A*256+B)/32768",3,0,2],
+
+["45","相対スロットル開度","エンジン",
+ "%","A*100/255",1,0,100],
+
+["46","外気温度","温度",
+ "℃","A-40",0,-40,60],
+
+["47","絶対スロットル位置B","エンジン",
+ "%","A*100/255",1,0,100],
+
+["49","アクセル位置D","走行",
+ "%","A*100/255",1,0,100],
+
+["4A","アクセル位置E","走行",
+ "%","A*100/255",1,0,100],
+
+["4B","アクセル位置F","走行",
+ "%","A*100/255",1,0,100],
+
+["4C","指令スロットルアクチュエータ",
+ "エンジン","%","A*100/255",1,0,100],
+
+["4D","MIL点灯後時間","診断",
+ "分","A*256+B",0,0,65535],
+
+["4E","故障消去後時間","診断",
+ "分","A*256+B",0,0,65535],
+
+["51","燃料種別コード","診断",
+ "","A",0,0,255],
+
+["59","燃料レール絶対圧","燃料",
+ "kPa","(A*256+B)*10",0,0,655350],
+
+["5A","相対アクセル位置","走行",
+ "%","A*100/255",1,0,100],
+
+["5C","エンジンオイル温度","温度",
+ "℃","A-40",0,-40,150],
+
+["5E","燃料消費率","燃料",
+ "L/h","(A*256+B)/20",2,0,100],
+
+["61","要求トルク率","エンジン",
+ "%","A-125",0,-125,130],
+
+["62","実トルク率","エンジン",
+ "%","A-125",0,-125,130],
+
+["63","基準トルク","エンジン",
+ "Nm","A*256+B",0,0,1000],
+
+["01","MIL状態・DTC数","診断",
+ "","",0,0,255],
+
+["03","燃料システム状態","診断",
+ "","",0,0,255],
+
+["65","補助入出力状態","診断",
+ "","",0,0,255]
+
+];
+
+const library = raw.map(
+  ([p,name,category,unit,formula,
+    decimals,min,max,interval=3000])=>({
+
+    command:"01"+p,
+    name,
+    category,
+    unit,
+    formula,
+    decimals,
+    min,
+    max,
+    interval
+
+  })
+);
+
+library.push({
+
+  command:"ATRV",
+  name:"アダプター電圧",
+  category:"電源",
+  unit:"V",
+  formula:"",
+  decimals:1,
+  min:8,
+  max:16,
+  interval:5000
+
+});
+
+/* ========================================
+   ランドクルーザー200実車確認データ
+======================================== */
+
+const seed = [
+
+  "010C",
+  "0105",
+  "ATRV",
+  "0142",
+  "010D",
+  "0104",
+  "010F",
+  "0111"
+
+];
+
+const bitmapSeed = [
+
+  [0,"BFBFE893"],
+  [32,"9115B11F"],
+  [64,"7ADC8001"],
+  [96,"08000000"]
+
+];
+
+/* ========================================
+   対応PIDビットマップ解析
+======================================== */
+
+function bitmap(base,bytes,found,checked){
+
+  for(let i=0;i<32&&base+i+1<256;i++){
+
+    let n=base+i+1;
+
+    let c="01"+n.toString(16)
+      .padStart(2,"0")
+      .toUpperCase();
+
+    // 対応範囲検索用PIDは除外
+
+    if(n%32===0)continue;
+
+    checked.add(c);
+
+    if(bytes[i>>3]&(128>>(i%8))){
+
+      found.add(c);
+
     }
+  }
+}
 
-    if(filter==="unknown"){
-      return supportStatusV10(p.command)
-        ==="未確認";
-    }
+let supported=new Set();
 
-    return true;
+let checked=new Set();
+
+let tested=new Set(seed);
+
+let scanDate="実車ログ 19:55:59–19:56:00";
+
+for(const [b,h] of bitmapSeed){
+
+  bitmap(
+    b,
+    h.match(/../g).map(x=>parseInt(x,16)),
+    supported,
+    checked
+  );
+
+}
+
+supported.add("ATRV");
+
+/* ========================================
+   初期メーター
+======================================== */
+
+let definitions=seed.map((c,i)=>({
+
+  ...library.find(p=>p.command===c),
+
+  id:[
+    "rpm",
+    "coolant",
+    "adapterVoltage",
+    "ecuVoltage",
+    "speed",
+    "load",
+    "intake",
+    "library_0111"
+  ][i],
+
+  enabled:true
+
+}));
+
+let meters=Object.create(null);
+
+let data=Object.create(null);
+
+function meter(d){
+
+  return meters[d.id]??={
+
+    type:"digital",
+
+    size:"normal",
+
+    color:"#38bdf8",
+
+    min:d.min,
+
+    max:d.max,
+
+    warnLow:
+      ["ATRV","0142"].includes(d.command)
+      ?11.5:null,
+
+    warnHigh:
+      d.command==="0105"
+      ?110:
+      d.command==="010C"
+      ?4500:null
+
+  };
+}
+
+/* ========================================
+   設定保存
+======================================== */
+
+function safeStore(k,v){
+
+  try{
+
+    localStorage.setItem(k,JSON.stringify(v));
+
+  }catch(e){
+
+    log("保存失敗 "+e.message);
+
+  }
+}
+
+function save(){
+
+  safeStore(KEY,{
+
+    definitions,
+
+    meterSettings:meters
+
   });
 
-  $("v10Select").innerHTML = "";
-
-  for(const p of items){
-
-    const option = document.createElement("option");
-
-    option.value = p.command;
-
-    const status = supportStatusV10(p.command);
-
-    option.textContent =
-      `${p.name} (${p.unit || "比率"})`+
-      ` [${status}]`+
-      (isAddedV10(p.command)?" ✓追加済":"");
-
-    $("v10Select").append(option);
-  }
-
-  if(items.some(p=>p.command===old)){
-    $("v10Select").value = old;
-  }
-
-  const supportedCount =
-    PID_LIBRARY.filter(
-      p=>isSupportedV10(p.command)
-    ).length;
-
-  const addedCount =
-    PID_LIBRARY.filter(
-      p=>isAddedV10(p.command)
-    ).length;
-
-  $("v10ScanStatus").textContent =
-    `ライブラリ: ${PID_LIBRARY.length}項目 / `+
-    `対応確認: ${supportedCount}項目 / `+
-    `追加済: ${addedCount}項目`+
-    (lastScanV10?" / 検索: "+lastScanV10:"");
-
-  $("v10List").innerHTML =
-    items.map(p=>{
-
-      const status = supportStatusV10(p.command);
-
-      const color = isSupportedV10(p.command)
-        ? "#22c55e"
-        : status==="非対応"
-          ? "#ef4444"
-          : "#93a4ba";
-
-      return `
-      <div class="pid-row">
-        <div>${escapeHTML(p.name)}</div>
-        <small>
-          ${p.command} /
-          ${escapeHTML(p.category)} /
-          ${escapeHTML(p.unit)}
-        </small>
-        <div style="color:${color};font-size:12px">
-          ${status}
-          ${isAddedV10(p.command)?" / 追加済":""}
-        </div>
-      </div>`;
-    }).join("") || "該当項目なし";
-
-  renderInfoV10();
 }
 
-function selectedV10(){
+function saveSupport(){
 
-  return PID_LIBRARY.find(
-    p=>p.command===$("v10Select").value
+  safeStore(SUPKEY,{
+
+    supported:[...supported],
+
+    checked:[...checked],
+
+    tested:[...tested],
+
+    scanDate
+
+  });
+
+}
+
+/* ========================================
+   安全な計算式処理
+   evalは使用しない
+======================================== */
+
+function calc(f,bytes){
+
+  let s=String(f)
+    .replace(/\s/g,"")
+    .toUpperCase();
+
+  let t=s.match(
+    /\d+(?:\.\d*)?|\.\d+|[A-H]|[()+*/%-]/g
+  )||[];
+
+  let i=0;
+
+  if(t.join("")!==s||s.length>160){
+
+    throw Error("式不正");
+
+  }
+
+  function factor(){
+
+    let x=t[i++];
+
+    if(x==="-")return -factor();
+
+    if(x==="+")return factor();
+
+    if(x==="("){
+
+      let v=expr();
+
+      if(t[i++]!==")"){
+
+        throw Error("括弧不正");
+
+      }
+
+      return v;
+
+    }
+
+    if(/^[A-H]$/.test(x||"")){
+
+      let v=bytes[x.charCodeAt(0)-65];
+
+      if(v===undefined){
+
+        throw Error("データ不足");
+
+      }
+
+      return v;
+
+    }
+
+    if(x&&/^(\d|\.)/.test(x)){
+
+      return Number(x);
+
+    }
+
+    throw Error("式不正");
+
+  }
+
+  function term(){
+
+    let v=factor();
+
+    while(["*","/","%"].includes(t[i])){
+
+      let o=t[i++];
+
+      let n=factor();
+
+      v=o==="*"?v*n:o==="/"?v/n:v%n;
+
+    }
+
+    return v;
+
+  }
+
+  function expr(){
+
+    let v=term();
+
+    while(["+","-"].includes(t[i])){
+
+      let o=t[i++];
+
+      let n=term();
+
+      v=o==="+"?v+n:v-n;
+
+    }
+
+    return v;
+
+  }
+
+  let v=expr();
+
+  if(i!==t.length||!Number.isFinite(v)){
+
+    throw Error("式不正");
+
+  }
+
+  return v;
+
+}
+
+/* ========================================
+   PID設定検証
+======================================== */
+
+function validate(d){
+
+  let c=norm(d.command);
+
+  let min=Number(d.min);
+
+  let max=Number(d.max);
+
+  if(
+
+    !/^(ATRV|01[0-9A-F]{2}|22[0-9A-F]{4})$/
+    .test(c)
+
+    ||!String(d.name||"").trim()
+
+    ||!Number.isFinite(min)
+
+    ||!Number.isFinite(max)
+
+    ||max<=min
+
+  ){
+
+    throw Error("PID設定不正");
+
+  }
+
+  if(
+
+    c!=="ATRV"
+
+    &&!d.formula
+
+    &&!["0101","0103","0165"].includes(c)
+
+  ){
+
+    throw Error("計算式が必要");
+
+  }
+
+  if(d.formula){
+
+    calc(d.formula,[10,20,30,40,50,60,70,80]);
+
+  }
+
+  return {
+
+    ...d,
+
+    id:String(d.id||c),
+
+    command:c,
+
+    name:String(d.name),
+
+    unit:String(d.unit||""),
+
+    min,
+
+    max,
+
+    decimals:Math.max(
+      0,
+      Math.min(4,Math.trunc(Number(d.decimals)||0))
+    ),
+
+    interval:Math.max(
+      250,
+      Number(d.interval)||3000
+    ),
+
+    enabled:d.enabled!==false
+
+  };
+}
+
+/* ========================================
+   保存設定適用
+======================================== */
+
+function apply(o){
+
+  if(!Array.isArray(o.definitions)){
+
+    throw Error("設定形式不正");
+
+  }
+
+  let ds=o.definitions.map(validate);
+
+  let ids=new Set();
+
+  let cs=new Set();
+
+  let ms=Object.create(null);
+
+  for(let d of ds){
+
+    if(ids.has(d.id)||cs.has(d.command)){
+
+      throw Error("重複設定");
+
+    }
+
+    ids.add(d.id);
+
+    cs.add(d.command);
+
+    let m=o.meterSettings?.[d.id]||{};
+
+    ms[d.id]={
+
+      type:
+        ["digital","analog","bar"].includes(m.type)
+        ?m.type:"digital",
+
+      size:
+        m.size==="large"?"large":"normal",
+
+      color:
+        /^#[0-9a-f]{6}$/i.test(m.color)
+        ?m.color:"#38bdf8",
+
+      min:
+        Number.isFinite(m.min)&&m.max>m.min
+        ?m.min:d.min,
+
+      max:
+        Number.isFinite(m.max)&&m.max>m.min
+        ?m.max:d.max,
+
+      warnLow:
+        Number.isFinite(m.warnLow)
+        ?m.warnLow:null,
+
+      warnHigh:
+        Number.isFinite(m.warnHigh)
+        ?m.warnHigh:null
+
+    };
+
+  }
+
+  definitions=ds;
+
+  meters=ms;
+
+  data=Object.create(null);
+
+}
+
+/* ========================================
+   Bluetooth通信変数
+======================================== */
+
+let logs=[];
+
+let device=null;
+
+let rx=null;
+
+let tx=null;
+
+let pending=null;
+
+let buffer="";
+
+let busy=false;
+
+let running=false;
+
+let initialized=false;
+
+let task=null;
+
+let epoch=0;
+
+let ok=0;
+
+let errors=0;
+
+let latency=0;
+
+let ecuFails=0;
+
+let ecuWait=false;
+
+let wakeLock=null;
+
+let wantWake=false;
+
+/* ========================================
+   通信ログ
+======================================== */
+
+function log(s){
+
+  logs.push(
+
+    "["+new Date().toLocaleTimeString("ja-JP")
+    +"] "+s
+
   );
-}
 
-function renderInfoV10(){
+  if(logs.length>1600){
 
-  const p = selectedV10();
+    logs.shift();
 
-  if(!p){
-
-    $("v10Info").textContent =
-      "該当項目がありません";
-
-    $("v10Add").disabled = true;
-    $("v10Test").disabled = true;
-
-    return;
   }
 
-  $("v10Info").textContent =
-    `PID: ${p.command} / `+
-    `${supportStatusV10(p.command)} / `+
-    `単位: ${p.unit || "比率"} / `+
-    `表示範囲: ${p.min}～${p.max}`;
+  $("log").textContent=logs.join("\n");
 
-  $("v10Add").disabled =
-    isAddedV10(p.command) ||
-    !isSupportedV10(p.command) ||
-    running || busy || !!monitorTask;
+  $("log").scrollTop=$("log").scrollHeight;
 
-  $("v10Test").disabled =
-    !connected() ||
-    !initialized ||
-    running || busy || !!monitorTask;
 }
 
-/* =========================================
-   複数ECU対応ビットマップ解析
-========================================= */
+/* ========================================
+   接続状態管理
+======================================== */
 
-function getSupportBytesV10(command,response){
+function online(){
 
-  const prefix = "41"+command.slice(2);
+  return !!(
 
-  const matches = [];
+    device?.gatt?.connected&&rx&&tx
 
-  const lines = response
-    .toUpperCase()
-    .split(/[\r\n]+/);
+  );
 
-  for(const raw of lines){
+}
 
-    const line = raw.replace(/\s/g,"");
+function status(s){
 
-    if(!line.startsWith(prefix))continue;
+  $("status").textContent=s;
 
-    const payload = line.slice(prefix.length);
+  buttons();
 
-    if(!/^[0-9A-F]{8}$/.test(payload)){
-      continue;
-    }
+}
 
-    matches.push(
-      payload.match(/.{2}/g)
-        .map(v=>parseInt(v,16))
+function locked(){
+
+  return busy||running||!!task;
+
+}
+
+function buttons(){
+
+  let on=online();
+
+  let lock=locked();
+
+  $("connect").disabled=on||lock;
+
+  $("disconnect").disabled=
+    !device?.gatt?.connected;
+
+  $("init").disabled=!on||lock;
+
+  $("start").disabled=
+    !on||!initialized||lock;
+
+  $("stop").disabled=!running;
+
+  $("scan").disabled=
+    !on||!initialized||lock;
+
+  $("test").disabled=
+    !on||!initialized||lock;
+
+  let p=selected();
+
+  $("test").disabled||=!p;
+
+  $("add").disabled=
+
+    lock||
+
+    !p||
+
+    !known(p.command)||
+
+    definitions.some(d=>d.command===p.command);
+
+  $("stats").textContent=
+
+    `成功 ${ok} / エラー ${errors} / `+
+
+    `最終応答 ${latency} ms`;
+
+}
+
+/* ========================================
+   切断処理
+======================================== */
+
+function abort(reason){
+
+  if(pending){
+
+    let p=pending;
+
+    pending=null;
+
+    clearTimeout(p.timer);
+
+    p.reject(Error(reason));
+
+  }
+}
+
+function cleanup(label){
+
+  epoch++;
+
+  running=false;
+
+  initialized=false;
+
+  abort(label);
+
+  if(rx){
+
+    rx.removeEventListener(
+      "characteristicvaluechanged",receive
     );
+
   }
 
-  if(matches.length===0){
+  rx=tx=null;
 
-    throw new Error("対応PID応答なし");
-  }
+  buffer="";
 
-  const combined = [0,0,0,0];
+  ecuWait=false;
 
-  for(const bytes of matches){
+  ecuFails=0;
 
-    for(let i=0;i<4;i++){
+  status(label);
 
-      combined[i] |= bytes[i];
-    }
-  }
+  log(label);
 
-  return combined;
+  render();
+
 }
 
-/* =========================================
-   車両対応PID自動検索
-========================================= */
+function dropped(e){
 
-async function scanVehicleV10(){
+  if(
 
-  if(!connected() || !initialized){
+    e.target===device
 
-    alert("Bluetooth接続と初期化を行ってください");
+    &&(rx||tx||initialized)
 
-    return;
+  ){
+
+    cleanup("BLE切断");
+
   }
 
-  if(running || busy || monitorTask){
+}
 
-    alert("計測停止後に実行してください");
+function disconnect(){
 
-    return;
+  let d=device;
+
+  cleanup("手動切断");
+
+  if(d?.gatt?.connected){
+
+    d.gatt.disconnect();
+
   }
 
-  busy = true;
-  updateButtons();
+}
 
-  const found = new Set(["ATRV"]);
-  const checked = new Set();
+/* ========================================
+   Bluetoothデータ受信
+======================================== */
 
-  let completed = false;
+function receive(e){
 
-  $("v10Scan").disabled = true;
+  buffer+=new TextDecoder().decode(
 
-  try{
+    e.target.value
 
-    for(let base=0;base<=0xE0;base+=0x20){
+  );
 
-      const command =
-        "01"+base.toString(16)
-        .padStart(2,"0").toUpperCase();
+  while(buffer.includes(">")){
 
-      $("v10Result").textContent =
-        "検索中: "+command;
+    let i=buffer.indexOf(">");
 
-      const response = await issue(command,8000);
+    let r=buffer.slice(0,i).trim();
 
-      const bytes =
-        getSupportBytesV10(command,response);
+    buffer=buffer.slice(i+1);
 
-      for(let i=0;i<32;i++){
+    if(pending){
 
-        const pid = base+i+1;
+      let p=pending;
 
-        if(pid>255)break;
+      pending=null;
 
-        const code =
-          "01"+pid.toString(16)
-          .padStart(2,"0").toUpperCase();
+      clearTimeout(p.timer);
 
-        checked.add(code);
+      p.resolve(r);
 
-        const flag =
-          bytes[Math.floor(i/8)] &
-          (0x80>>(i%8));
+    }
 
-        if(flag){
+  }
 
-          found.add(code);
+  if(buffer.length>20000){
+
+    disconnect();
+
+  }
+
+}
+
+/* ========================================
+   Bluetoothコマンド送信
+   ECU読み取り専用
+======================================== */
+
+async function issue(command,timeout=5000){
+
+  let c=norm(command);
+
+  if(
+
+    !/^(01[0-9A-F]{2}|22[0-9A-F]{4}|ATZ|ATE0|ATL0|ATS0|ATH0|ATSP0|ATI|ATRV|ATDP|ATDPN)$/
+    .test(c)
+
+  ){
+
+    throw Error("禁止コマンド");
+
+  }
+
+  if(!online()||pending){
+
+    throw Error("通信不可");
+
+  }
+
+  let start=performance.now();
+
+  let channel=tx;
+
+  buffer="";
+
+  log("TX: "+c);
+
+  let response=await new Promise(
+
+    (resolve,reject)=>{
+
+      let p={resolve,reject,timer:null};
+
+      pending=p;
+
+      p.timer=setTimeout(()=>{
+
+        if(pending===p){
+
+          abort("応答タイムアウト "+c);
+
+          disconnect();
+
         }
-      }
 
-      if(!(bytes[3]&1)){
+      },timeout);
 
-        completed = true;
-        break;
-      }
+      let bytes=new TextEncoder().encode(c+"\r");
 
-      await sleep(150);
+      Promise.resolve().then(async()=>{
+
+        if(
+
+          channel.properties.write
+
+          &&channel.writeValueWithResponse
+
+        ){
+
+          await channel.writeValueWithResponse(bytes);
+
+        }else if(
+
+          channel.properties.writeWithoutResponse
+
+          &&channel.writeValueWithoutResponse
+
+        ){
+
+          await channel.writeValueWithoutResponse(bytes);
+
+        }else{
+
+          await channel.writeValue(bytes);
+
+        }
+
+      }).catch(e=>{
+
+        if(pending===p){
+
+          abort(e.message);
+
+          disconnect();
+
+        }
+
+      });
+
     }
 
-    if(!completed){
-      completed = true;
-    }
+  );
 
-    supportedV10 = found;
-    checkedV10 = checked;
+  latency=Math.round(
+    performance.now()-start
+  );
 
-    lastScanV10 =
-      new Date().toLocaleString("ja-JP");
+  log(
 
-    saveSupportV10();
+    "RX: "+response.replace(/[\r\n]+/g," | ")
 
-    const known = PID_LIBRARY.filter(
-      p=>isSupportedV10(p.command)
-    );
+  );
 
-    const unknownCodes = [...supportedV10].filter(
-      code=>!PID_LIBRARY.some(
-        p=>p.command===code
-      )
-    );
+  return response;
 
-    $("v10Result").textContent =
-      "車両対応PID検索完了\n\n"+
-      known.map(
-        p=>`${p.command} : ${p.name}`
-      ).join("\n")+
-      "\n\nライブラリ未登録PID:\n"+
-      unknownCodes.join(", ");
-
-    log("V0.10 PID SCAN COMPLETE");
-
-  }catch(error){
-
-    $("v10Result").textContent =
-      "検索中断: "+error.message+
-      "\n今回取得したPID:\n"+
-      [...found].join(", ")+
-      "\n以前の検索結果は維持しました";
-
-    log("V0.10 SCAN ERROR: "+error.message);
-
-  }finally{
-
-    busy = false;
-
-    $("v10Scan").disabled = false;
-
-    updateButtons();
-    renderLibraryV10();
-  }
 }
 
-/* =========================================
-   選択PIDの実測テスト
-========================================= */
+/* ========================================
+   ELM327初期化
+======================================== */
 
-async function testLibraryV10(){
+async function initialize(){
 
-  const p = selectedV10();
+  initialized=false;
 
-  if(!p)return;
+  status("ELM327初期化中");
 
-  if(!connected() ||
-     !initialized ||
-     running || busy || monitorTask){
+  for(let c of [
 
-    alert("接続・初期化後、計測を停止してください");
+    "ATZ",
+    "ATE0",
+    "ATL0",
+    "ATS0",
+    "ATH0",
+    "ATSP0",
+    "ATI"
 
-    return;
+  ]){
+
+    let r=await issue(
+
+      c,
+
+      c==="ATZ"?8000:3500
+
+    );
+
+    if(c==="ATZ"||c==="ATI"){
+
+      if(!r||/ERROR|\?/i.test(r)){
+
+        throw Error("初期化失敗 "+c);
+
+      }
+
+    }else if(!/\bOK\b/i.test(r)){
+
+      throw Error("初期化失敗 "+c);
+
+    }
+
+    await sleep(c==="ATZ"?1000:100);
+
   }
 
-  busy = true;
+  initialized=true;
 
-  updateButtons();
-  renderInfoV10();
+  status("初期化完了");
+
+}
+
+/* ========================================
+   排他制御
+======================================== */
+
+async function exclusive(fn){
+
+  if(locked())return;
+
+  busy=true;
+
+  buttons();
 
   try{
 
-    const response =
-      await queryPid(p);
+    await fn();
 
-    const value =
-      parsePid(p,response);
+  }catch(e){
 
-    testedV10.add(p.command);
-    supportedV10.add(p.command);
+    log("ERROR: "+e.message);
 
-    saveSupportV10();
+    $("result").textContent=e.message;
 
-    $("v10Result").textContent =
-      `${p.name}\n`+
-      `PID: ${p.command}\n`+
-      `応答: ${response}\n`+
-      `実測値: ${value.toFixed(p.decimals)} ${p.unit}\n`+
-      "取得成功";
-
-    log("V0.10 TEST OK: "+p.command);
-
-  }catch(error){
-
-    $("v10Result").textContent =
-      "取得失敗: "+error.message+
-      "\n一時的な応答停止の可能性があります。";
-
-    log("V0.10 TEST ERROR: "+error.message);
+    status(e.message);
 
   }finally{
 
-    busy = false;
+    busy=false;
 
-    updateButtons();
-    renderLibraryV10();
-  }
-}
-
-/* =========================================
-   メーター追加
-========================================= */
-
-function addLibraryV10(){
-
-  const p = selectedV10();
-
-  if(!p)return;
-
-  if(running || busy || monitorTask){
-
-    alert("計測停止後に追加してください");
-
-    return;
-  }
-
-  if(isAddedV10(p.command)){
-
-    alert("追加済みのメーターです");
-
-    return;
-  }
-
-  if(!isSupportedV10(p.command)){
-
-    alert("先に対応確認または取得テストを行ってください");
-
-    return;
-  }
-
-  try{
-
-    const d = validatePid({
-      ...p,
-      id:"library_"+p.command.toLowerCase(),
-      enabled:true
-    });
-
-    definitions.push(d);
-
-    meterSettings[d.id] = defaultMeter(d);
-
-    saveSettings();
-
-    refreshMeterOptions();
-
-    renderPidList();
+    buttons();
 
     render();
 
-    renderLibraryV10();
-
-    $("v10Result").textContent =
-      p.name+" をメーターに追加しました";
-
-    log("V0.10 ADD: "+p.command);
-
-  }catch(error){
-
-    alert(error.message);
   }
+
 }
 
-/* =========================================
-   通信状態による表示改善
-========================================= */
+/* ========================================
+   CARISTA BLE接続
+======================================== */
 
-const v10Style = document.createElement("style");
+async function connect(){
 
-v10Style.textContent = `
-.meter.v10-offline .meter-value{
-  opacity:0.35;
-  color:#94a3b8!important;
-}
-.meter.v10-offline .meter-note{
-  color:#f59e0b;
-}
-`;
+  await exclusive(async()=>{
 
-document.head.append(v10Style);
+    if(
 
-function updateLiveV10(){
+      !navigator.bluetooth
 
-  const active = definitions.filter(
-    d=>d.enabled
-  );
+      ||!window.isSecureContext
 
-  const cards =
-    $("dashboard").querySelectorAll(".meter");
+    ){
 
-  cards.forEach((card,index)=>{
+      throw Error(
 
-    const d = active[index];
+        "HTTPS / beacio の Web Bluetooth を確認"
 
-    if(!d)return;
+      );
 
-    const item = data[d.id];
+    }
 
-    const offline =
-      !connected() ||
-      !running ||
-      !item ||
-      !item.time ||
-      !!item.error ||
-      Date.now()-item.time >
-        Math.max(8000,d.interval*4);
+    if(device){
 
-    card.classList.toggle(
-      "v10-offline",offline
+      device.removeEventListener(
+
+        "gattserverdisconnected",dropped
+
+      );
+
+    }
+
+    device=await navigator.bluetooth.requestDevice({
+
+      acceptAllDevices:true,
+
+      optionalServices:[SERVICE]
+
+    });
+
+    device.addEventListener(
+
+      "gattserverdisconnected",dropped
+
     );
 
-    const note =
-      card.querySelector(".meter-note");
+    let token=++epoch;
 
-    if(note && offline){
+    try{
 
-      if(!connected()){
-        note.textContent = "Bluetooth未接続";
+      let g=await device.gatt.connect();
 
-      }else if(!running){
-        note.textContent = "計測停止";
+      let s=await g.getPrimaryService(SERVICE);
 
-      }else if(item && item.error){
-        note.textContent = "ECU応答待ち";
+      rx=await s.getCharacteristic(RX);
+
+      tx=await s.getCharacteristic(TX);
+
+      rx.addEventListener(
+
+        "characteristicvaluechanged",receive
+
+      );
+
+      await rx.startNotifications();
+
+      if(token!==epoch||!online()){
+
+        throw Error("接続中断");
+
       }
+
+      log("BLE READY "+device.name);
+
+    }catch(e){
+
+      disconnect();
+
+      throw e;
+
     }
+
+    await initialize();
+
   });
 
-  renderInfoV10();
 }
 
-/* =========================================
-   イベント登録
-========================================= */
+/* ========================================
+   ECUレスポンス解析
+======================================== */
 
-$("v10Category").addEventListener(
-  "change",renderLibraryV10
-);
+function payload(c,r){
 
-$("v10Filter").addEventListener(
-  "change",renderLibraryV10
-);
+  let prefix=
 
-$("v10Select").addEventListener(
-  "change",renderInfoV10
-);
+    (c.startsWith("01")?"41":"62")
 
-$("v10Scan").addEventListener(
-  "click",scanVehicleV10
-);
+    +c.slice(2);
 
-$("v10Test").addEventListener(
-  "click",testLibraryV10
-);
+  for(let l of r.toUpperCase().split(/[\r\n]+/)){
 
-$("v10Add").addEventListener(
-  "click",addLibraryV10
-);
+    l=l.replace(/\s/g,"");
 
-$("v10Clear").addEventListener(
-  "click",()=>{
+    if(l.startsWith(prefix)){
 
-    if(busy || running || monitorTask)return;
+      let h=l.slice(prefix.length);
 
-    if(!confirm("対応PID検索結果を消去しますか？")){
-      return;
+      if(
+
+        h.length
+
+        &&h.length%2===0
+
+        &&/^[0-9A-F]+$/.test(h)
+
+      ){
+
+        return h.match(/../g)
+
+          .map(x=>parseInt(x,16));
+
+      }
+
     }
 
-    supportedV10 = new Set(["ATRV"]);
-    checkedV10 = new Set();
-    testedV10 = new Set();
-    lastScanV10 = "";
-
-    saveSupportV10();
-    renderLibraryV10();
   }
+
+  throw Error(
+
+    /NO DATA/i.test(r)
+
+    ?"NO DATA":"ECU応答なし"
+
+  );
+
+}
+
+function parse(d,r){
+
+  if(d.command==="ATRV"){
+
+    let m=r.match(/(\d+(?:\.\d+)?)\s*V/i);
+
+    if(!m){
+
+      throw Error("電圧応答なし");
+
+    }
+
+    return Number(m[1]);
+
+  }
+
+  let b=payload(d.command,r);
+
+  if(!d.formula){
+
+    return b.map(
+
+      x=>x.toString(16)
+
+      .padStart(2,"0")
+
+      .toUpperCase()
+
+    ).join(" ");
+
+  }
+
+  return calc(d.formula,b);
+
+}
+
+/* ========================================
+   車両対応状況
+======================================== */
+
+function known(c){
+
+  return supported.has(c)||tested.has(c);
+
+}
+
+function label(c){
+
+  return tested.has(c)
+
+    ?"実測済"
+
+    :supported.has(c)
+
+    ?"対応通知"
+
+    :checked.has(c)
+
+    ?"非対応通知"
+
+    :"未確認";
+
+}
+
+function allItems(){
+
+  return [
+
+    ...library,
+
+    ...[...supported]
+
+      .filter(c=>!library.some(p=>p.command===c))
+
+      .map(c=>({
+
+        command:c,
+
+        name:"未定義 "+c,
+
+        category:"診断",
+
+        unit:"",
+
+        formula:"",
+
+        rawOnly:true
+
+      }))
+
+  ];
+
+}
+
+function selected(){
+
+  return allItems().find(
+
+    p=>p.command===$("choice").value
+
+  );
+
+}
+
+/* ========================================
+   ライブラリ表示
+======================================== */
+
+function list(){
+
+  let old=$("choice").value;
+
+  let cat=$("category").value;
+
+  let f=$("filter").value;
+
+  let items=allItems().filter(p=>(
+
+    cat==="all"||p.category===cat
+
+  )&&(
+
+    f==="all"
+
+    ||(
+
+      f==="supported"
+
+      ?known(p.command)
+
+      :label(p.command)==="未確認"
+
+    )
+
+  ));
+
+  $("choice").innerHTML=items.map(p=>`
+
+    <option value="${p.command}">
+
+    ${esc(p.name)} [${label(p.command)}]
+
+    ${definitions.some(
+      d=>d.command===p.command
+    )?" ✓":""}
+
+    </option>
+
+  `).join("");
+
+  if(items.some(p=>p.command===old)){
+
+    $("choice").value=old;
+
+  }
+
+  $("summary").textContent=
+
+    `標準データPID `+
+
+    `${[...supported].filter(c=>c!=="ATRV").length}`+
+
+    ` / アダプター電圧別枠`+
+
+    ` / 実測 ${tested.size}`+
+
+    ` / ${scanDate}`;
+
+  $("list").innerHTML=
+
+    "<table>"+
+
+    "<tr><th>PID</th><th>項目</th><th>状態</th></tr>"+
+
+    items.map(p=>`
+
+      <tr>
+
+      <td>${p.command}</td>
+
+      <td>${esc(p.name)}</td>
+
+      <td>${label(p.command)}</td>
+
+      </tr>
+
+    `).join("")+
+
+    "</table>";
+
+  info();
+
+}
+
+function info(){
+
+  let p=selected();
+
+  $("info").textContent=p
+
+    ?`${p.command} / ${p.unit||"状態・比率"} / `+
+
+      `${label(p.command)}`+
+
+      `${p.rawOnly?" / 数式未登録":""}`
+
+    :"該当なし";
+
+  buttons();
+
+}
+
+/* ========================================
+   車両対応PID自動検索
+======================================== */
+
+async function scan(){
+
+  await exclusive(async()=>{
+
+    let found=new Set(["ATRV"]);
+
+    let seen=new Set();
+
+    let count=0;
+
+    try{
+
+      for(let b=0;b<=224;b+=32){
+
+        let c="01"+b.toString(16)
+
+          .padStart(2,"0")
+
+          .toUpperCase();
+
+        let r=await issue(c,8000);
+
+        let prefix="41"+c.slice(2);
+
+        let matches=r.toUpperCase()
+
+          .split(/[\r\n]+/)
+
+          .map(l=>l.replace(/\s/g,""))
+
+          .filter(l=>
+
+            l.startsWith(prefix)
+
+            &&/^[0-9A-F]{8}$/.test(l.slice(4))
+
+          );
+
+        if(!matches.length){
+
+          throw Error("ビットマップ応答なし "+c);
+
+        }
+
+        let bytes=[0,0,0,0];
+
+        for(let l of matches){
+
+          l.slice(4).match(/../g)
+
+            .forEach((x,i)=>{
+
+              bytes[i]|=parseInt(x,16);
+
+            });
+
+        }
+
+        bitmap(b,bytes,found,seen);
+
+        count++;
+
+        if(!(bytes[3]&1))break;
+
+        await sleep(150);
+
+      }
+
+      supported=found;
+
+      checked=seen;
+
+      scanDate=new Date().toLocaleString("ja-JP");
+
+    }catch(e){
+
+      if(count){
+
+        for(let c of seen){
+
+          checked.add(c);
+
+          supported.delete(c);
+
+        }
+
+        for(let c of found){
+
+          supported.add(c);
+
+        }
+
+        scanDate=
+
+          "部分検索 "+
+
+          new Date().toLocaleString("ja-JP");
+
+      }
+
+      throw e;
+
+    }finally{
+
+      saveSupport();
+
+      list();
+
+      $("result").textContent=
+
+        [...supported].sort().join(", ");
+
+    }
+
+  });
+
+}
+
+/* ========================================
+   個別PID取得テスト
+======================================== */
+
+async function test(){
+
+  let p=selected();
+
+  if(!p)return;
+
+  await exclusive(async()=>{
+
+    let r=await issue(p.command);
+
+    let v=parse(p,r);
+
+    tested.add(p.command);
+
+    saveSupport();
+
+    $("result").textContent=
+
+      `${p.name}\n`+
+
+      `${r}\n`+
+
+      `${typeof v==="number"
+
+        ?v.toFixed(p.decimals||0)
+
+        :v} ${p.unit}`;
+
+    list();
+
+  });
+
+}
+
+/* ========================================
+   ライブラリから追加
+======================================== */
+
+function add(){
+
+  let p=selected();
+
+  if(
+
+    !p
+
+    ||locked()
+
+    ||!known(p.command)
+
+    ||definitions.some(d=>d.command===p.command)
+
+  )return;
+
+  if(p.rawOnly){
+
+    $("result").textContent=
+
+      "未定義PIDは取得テストのみ。"+
+
+      "計算式確認後にカスタムPIDへ登録してください。";
+
+    return;
+
+  }
+
+  definitions.push(
+
+    validate({
+
+      ...p,
+
+      id:"library_"+p.command.toLowerCase()
+
+    })
+
+  );
+
+  save();
+
+  refresh();
+
+}
+
+/* ========================================
+   リアルタイム計測
+======================================== */
+
+async function loop(token){
+
+  let due=new Map();
+
+  while(
+
+    running
+
+    &&online()
+
+    &&initialized
+
+    &&token===epoch
+
+  ){
+
+    let now=Date.now();
+
+    /* ECU応答停止時の復旧処理 */
+
+    if(ecuWait){
+
+      status("BLE接続中 / ECU応答待ち");
+
+      try{
+
+        let r=await issue("010C");
+
+        payload("010C",r);
+
+        ecuFails=0;
+
+        ecuWait=false;
+
+        due.clear();
+
+        status("ECU通信復旧");
+
+      }catch(e){
+
+        if(!online()||!running)break;
+
+        try{
+
+          await issue("ATRV");
+
+        }catch{}
+
+        await sleep(1800);
+
+      }
+
+      continue;
+
+    }
+
+    /* 次に取得するPID */
+
+    let d=definitions
+
+      .filter(x=>
+
+        x.enabled
+
+        &&(due.get(x.id)||0)<=now
+
+      )
+
+      .sort((a,b)=>
+
+        (due.get(a.id)||0)-(due.get(b.id)||0)
+
+      )[0];
+
+    if(!d){
+
+      await sleep(60);
+
+      continue;
+
+    }
+
+    try{
+
+      let r=await issue(d.command);
+
+      if(!running||token!==epoch)break;
+
+      let v=parse(d,r);
+
+      data[d.id]={
+
+        value:v,
+
+        time:Date.now()
+
+      };
+
+      ok++;
+
+      if(d.command!=="ATRV"){
+
+        ecuFails=0;
+
+      }
+
+      tested.add(d.command);
+
+      due.set(
+
+        d.id,
+
+        Date.now()+d.interval
+
+      );
+
+    }catch(e){
+
+      if(!running||token!==epoch)break;
+
+      errors++;
+
+      data[d.id]={
+
+        ...data[d.id],
+
+        error:e.message
+
+      };
+
+      due.set(d.id,Date.now()+10000);
+
+      if(
+
+        d.command!=="ATRV"
+
+        &&[
+
+          "010C",
+          "0105",
+          "010D",
+          "0104",
+          "010F",
+          "0142",
+          "0111"
+
+        ].includes(d.command)
+
+        &&++ecuFails>=3
+
+      ){
+
+        ecuWait=true;
+
+      }
+
+    }
+
+    buttons();
+
+    render();
+
+    await sleep(70);
+
+  }
+
+}
+
+/* ========================================
+   計測開始・停止
+======================================== */
+
+function start(){
+
+  if(
+
+    locked()
+
+    ||!online()
+
+    ||!initialized
+
+  )return;
+
+  running=true;
+
+  ecuWait=false;
+
+  ecuFails=0;
+
+  ok=errors=0;
+
+  status("計測中");
+
+  task=loop(epoch)
+
+    .catch(e=>log(e.message))
+
+    .finally(()=>{
+
+      running=false;
+
+      task=null;
+
+      saveSupport();
+
+      if(online()){
+
+        status("計測停止");
+
+      }
+
+      buttons();
+
+      render();
+
+      list();
+
+    });
+
+  buttons();
+
+}
+
+function stop(){
+
+  running=false;
+
+  status("計測停止中");
+
+  render();
+
+}
+
+/* ========================================
+   メーター描画
+======================================== */
+
+function render(){
+
+  $("dash").innerHTML=
+
+    definitions.filter(d=>d.enabled)
+
+      .map(d=>{
+
+        let m=meter(d);
+
+        let a=data[d.id]||{};
+
+        let v=a.value;
+
+        let n=
+
+          typeof v==="number"
+
+          &&Number.isFinite(v);
+
+        let stale=
+
+          !online()
+
+          ||!running
+
+          ||ecuWait
+
+          ||!a.time
+
+          ||!!a.error
+
+          ||Date.now()-a.time>
+
+            Math.max(8000,d.interval*4);
+
+        let warn=
+
+          !stale
+
+          &&n
+
+          &&(
+
+            (m.warnLow!==null&&v<m.warnLow)
+
+            ||
+
+            (m.warnHigh!==null&&v>m.warnHigh)
+
+          );
+
+        let ratio=n
+
+          ?Math.max(
+
+            0,
+
+            Math.min(
+
+              1,
+
+              (v-m.min)/(m.max-m.min)
+
+            )
+
+          )
+
+          :0;
+
+        let graphic="";
+
+        /* バーメーター */
+
+        if(n&&m.type==="bar"){
+
+          graphic=`
+
+          <div class="track">
+
+          <div class="fill"
+
+          style="width:${ratio*100}%;
+          background:${m.color}">
+
+          </div>
+
+          </div>`;
+
+        }
+
+        /* アナログメーター */
+
+        if(n&&m.type==="analog"){
+
+          let angle=Math.PI*(1-ratio);
+
+          graphic=`
+
+          <svg viewBox="0 0 200 105">
+
+            <path
+
+              d="M20 90 A80 80 0 0 1 180 90"
+
+              fill="none"
+
+              stroke="#34445a"
+
+              stroke-width="12"/>
+
+            <path
+
+              d="M20 90 A80 80 0 0 1 180 90"
+
+              fill="none"
+
+              stroke="${m.color}"
+
+              stroke-width="12"
+
+              pathLength="100"
+
+              stroke-dasharray="${ratio*100} 100"/>
+
+            <line
+
+              x1="100"
+
+              y1="90"
+
+              x2="${100+65*Math.cos(angle)}"
+
+              y2="${90-65*Math.sin(angle)}"
+
+              stroke="${m.color}"
+
+              stroke-width="4"/>
+
+          </svg>`;
+
+        }
+
+        return `
+
+          <div class="card ${m.size}
+
+            ${stale?"stale":""}
+
+            ${warn?"warning":""}">
+
+            <small>${esc(d.name)}</small>
+
+            ${graphic}
+
+            <div class="value"
+
+              style="color:${warn?"#ef4444":m.color}">
+
+              ${n?v.toFixed(d.decimals):esc(v??"--")}
+
+            </div>
+
+            <small>
+
+              ${esc(d.unit)}
+
+              <br>
+
+              ${stale
+
+                ?esc(
+
+                  a.error||
+
+                  (!online()
+
+                    ?"未接続"
+
+                    :ecuWait
+
+                    ?"ECU応答待ち"
+
+                    :!running
+
+                    ?"停止"
+
+                    :"更新待ち")
+
+                  )
+
+                :warn
+
+                ?"警告"
+
+                :"LIVE"
+
+              }
+
+            </small>
+
+          </div>`;
+
+      }).join("");
+
+}
+
+/* ========================================
+   メーター設定フォーム
+======================================== */
+
+function refresh(){
+
+  let old=$("target").value;
+
+  $("target").innerHTML=
+
+    definitions.map(d=>`
+
+      <option value="${esc(d.id)}">
+
+        ${esc(d.name)}
+
+      </option>
+
+    `).join("");
+
+  if(definitions.some(d=>d.id===old)){
+
+    $("target").value=old;
+
+  }
+
+  form();
+
+  list();
+
+  render();
+
+}
+
+function target(){
+
+  return definitions.find(
+
+    d=>d.id===$("target").value
+
+  );
+
+}
+
+function form(){
+
+  let d=target();
+
+  if(!d)return;
+
+  let m=meter(d);
+
+  for(let k of [
+
+    "type","size","color","min","max"
+
+  ]){
+
+    $(k).value=m[k];
+
+  }
+
+  $("low").value=m.warnLow??"";
+
+  $("high").value=m.warnHigh??"";
+
+  $("interval").value=d.interval;
+
+  $("enabled").value=String(d.enabled);
+
+}
+
+/* ========================================
+   メーター個別設定保存
+======================================== */
+
+function saveMeter(){
+
+  let d=target();
+
+  if(!d||locked())return;
+
+  let min=Number($("min").value);
+
+  let max=Number($("max").value);
+
+  let low=$("low").value===""
+
+    ?null:Number($("low").value);
+
+  let high=$("high").value===""
+
+    ?null:Number($("high").value);
+
+  if(
+
+    !(max>min)
+
+    ||(low!==null&&high!==null&&low>=high)
+
+  ){
+
+    return alert("範囲不正");
+
+  }
+
+  meters[d.id]={
+
+    type:$("type").value,
+
+    size:$("size").value,
+
+    color:$("color").value,
+
+    min,
+
+    max,
+
+    warnLow:low,
+
+    warnHigh:high
+
+  };
+
+  d.interval=Math.max(
+
+    250,
+
+    Number($("interval").value)||3000
+
+  );
+
+  d.enabled=$("enabled").value==="true";
+
+  save();
+
+  refresh();
+
+}
+
+/* ========================================
+   メーター表示順
+======================================== */
+
+function move(n){
+
+  let d=target();
+
+  let i=definitions.indexOf(d);
+
+  let j=i+n;
+
+  if(
+
+    locked()
+
+    ||i<0
+
+    ||j<0
+
+    ||j>=definitions.length
+
+  )return;
+
+  [definitions[i],definitions[j]]=
+
+    [definitions[j],definitions[i]];
+
+  save();
+
+  refresh();
+
+}
+
+/* ========================================
+   カスタムPID
+======================================== */
+
+function custom(){
+
+  if(locked())return;
+
+  try{
+
+    let c=norm($("cc").value);
+
+    let old=definitions.find(
+
+      d=>d.command===c
+
+    );
+
+    let d=validate({
+
+      id:old?.id||"custom_"+c,
+
+      command:c,
+
+      name:$("cn").value,
+
+      unit:$("cu").value,
+
+      formula:$("cf").value,
+
+      decimals:$("cd").value,
+
+      min:$("cl").value,
+
+      max:$("ch").value,
+
+      interval:3000,
+
+      enabled:true
+
+    });
+
+    if(old){
+
+      definitions[definitions.indexOf(old)]=d;
+
+    }else{
+
+      definitions.push(d);
+
+    }
+
+    delete data[d.id];
+
+    save();
+
+    refresh();
+
+  }catch(e){
+
+    alert(e.message);
+
+  }
+
+}
+
+/* ========================================
+   ファイルダウンロード
+======================================== */
+
+function download(name,text,type){
+
+  let u=URL.createObjectURL(
+
+    new Blob([text],{type})
+
+  );
+
+  let a=document.createElement("a");
+
+  a.href=u;
+
+  a.download=name;
+
+  a.click();
+
+  setTimeout(
+
+    ()=>URL.revokeObjectURL(u),
+
+    3000
+
+  );
+
+}
+
+/* ========================================
+   スリープ防止
+======================================== */
+
+async function wake(){
+
+  if(
+
+    !wantWake
+
+    ||document.hidden
+
+    ||wakeLock&&!wakeLock.released
+
+  )return;
+
+  try{
+
+    wakeLock=await navigator.wakeLock.request(
+
+      "screen"
+
+    );
+
+    $("wake").textContent="スリープ防止 ON";
+
+    wakeLock.addEventListener("release",()=>{
+
+      $("wake").textContent=
+
+        wantWake
+
+        ?"スリープ防止 待機"
+
+        :"スリープ防止 OFF";
+
+    });
+
+  }catch(e){
+
+    $("wake").textContent=
+
+      "スリープ防止 非対応/失敗";
+
+  }
+
+}
+
+/* ========================================
+   ボタンイベント
+======================================== */
+
+const handlers={
+
+  connect,
+
+  init:()=>exclusive(initialize),
+
+  disconnect,
+
+  start,
+
+  stop,
+
+  scan,
+
+  test,
+
+  add,
+
+  clearSupport:()=>{
+
+    if(
+
+      locked()
+
+      ||!confirm("検索結果を消去しますか？")
+
+    )return;
+
+    supported=new Set();
+
+    checked=new Set();
+
+    tested=new Set();
+
+    scanDate="未検索";
+
+    saveSupport();
+
+    list();
+
+  },
+
+  saveMeter,
+
+  up:()=>move(-1),
+
+  down:()=>move(1),
+
+  remove:()=>{
+
+    let d=target();
+
+    if(
+
+      !d
+
+      ||locked()
+
+      ||!confirm("削除しますか？")
+
+    )return;
+
+    definitions=definitions.filter(x=>x!==d);
+
+    delete meters[d.id];
+
+    delete data[d.id];
+
+    save();
+
+    refresh();
+
+  },
+
+  custom,
+
+  export:()=>download(
+
+    "carista_settings_v1.json",
+
+    JSON.stringify({
+
+      definitions,
+
+      meterSettings:meters
+
+    },null,2),
+
+    "application/json"
+
+  ),
+
+  import:()=>$("file").click(),
+
+  reset:()=>{
+
+    if(
+
+      locked()
+
+      ||!confirm("初期メーターに戻しますか？")
+
+    )return;
+
+    definitions=seed.map(c=>validate({
+
+      ...library.find(p=>p.command===c),
+
+      id:"library_"+c
+
+    }));
+
+    meters=Object.create(null);
+
+    data=Object.create(null);
+
+    save();
+
+    refresh();
+
+  },
+
+  copy:async()=>{
+
+    try{
+
+      await navigator.clipboard.writeText(
+
+        logs.join("\n")
+
+      );
+
+    }catch{
+
+      alert("手動でログを選択してください");
+
+    }
+
+  },
+
+  download:()=>download(
+
+    "carista_communication_log.txt",
+
+    logs.join("\n"),
+
+    "text/plain"
+
+  ),
+
+  clear:()=>{
+
+    logs=[];
+
+    $("log").textContent="";
+
+  },
+
+  wake:async()=>{
+
+    wantWake=!wantWake;
+
+    if(wantWake){
+
+      await wake();
+
+    }else{
+
+      if(wakeLock&&!wakeLock.released){
+
+        await wakeLock.release();
+
+      }
+
+      $("wake").textContent="スリープ防止 OFF";
+
+    }
+
+  }
+
+};
+
+for(let [id,fn] of Object.entries(handlers)){
+
+  $(id).onclick=fn;
+
+}
+
+/* ========================================
+   設定JSON読込
+======================================== */
+
+$("file").onchange=async e=>{
+
+  try{
+
+    if(locked()){
+
+      throw Error("計測停止後に実行");
+
+    }
+
+    let f=e.target.files[0];
+
+    if(f){
+
+      let o=JSON.parse(await f.text());
+
+      if(locked()){
+
+        throw Error("通信中");
+
+      }
+
+      apply(o);
+
+      save();
+
+      refresh();
+
+    }
+
+  }catch(e){
+
+    alert(e.message);
+
+  }finally{
+
+    $("file").value="";
+
+  }
+
+};
+
+/* ========================================
+   プルダウンイベント
+======================================== */
+
+$("category").onchange=list;
+
+$("filter").onchange=list;
+
+$("choice").onchange=info;
+
+$("target").onchange=form;
+
+/* ========================================
+   メーター全体の表示形式
+======================================== */
+
+document.querySelectorAll("[data-mode]")
+
+  .forEach(b=>b.onclick=()=>{
+
+    for(let d of definitions){
+
+      meter(d).type=b.dataset.mode;
+
+    }
+
+    save();
+
+    form();
+
+    render();
+
+  });
+
+/* ========================================
+   画面復帰時
+======================================== */
+
+document.addEventListener(
+
+  "visibilitychange",wake
+
 );
 
-$("pidList").addEventListener(
-  "click",()=>setTimeout(renderLibraryV10,0)
+/* ========================================
+   保存設定復元
+======================================== */
+
+try{
+
+  let s=
+
+    localStorage.getItem(KEY)
+
+    ||localStorage.getItem("carista_settings_v09");
+
+  if(s){
+
+    apply(JSON.parse(s));
+
+  }
+
+  let c=localStorage.getItem(SUPKEY);
+
+  if(c){
+
+    let o=JSON.parse(c);
+
+    supported=new Set(o.supported);
+
+    checked=new Set(o.checked);
+
+    tested=new Set(o.tested);
+
+    scanDate=o.scanDate;
+
+  }
+
+}catch(e){
+
+  log("設定復元失敗 "+e.message);
+
+}
+
+/* ========================================
+   カテゴリー初期化
+======================================== */
+
+$("category").innerHTML=
+
+  '<option value="all">すべて</option>'+
+
+  [...new Set(library.map(p=>p.category))]
+
+    .map(c=>`
+
+      <option value="${esc(c)}">
+
+        ${esc(c)}
+
+      </option>
+
+    `).join("");
+
+/* ========================================
+   アプリ起動
+======================================== */
+
+refresh();
+
+buttons();
+
+log(
+
+  "Ver.1.0 FINAL JavaScript startup OK"+
+
+  " / HTTPS "+window.isSecureContext+
+
+  " / Web Bluetooth "+!!navigator.bluetooth
+
 );
 
-$("savePid").addEventListener(
-  "click",()=>setTimeout(renderLibraryV10,0)
-);
+log("PID Library: "+library.length+" items");
 
-$("resetSettings").addEventListener(
-  "click",()=>setTimeout(renderLibraryV10,0)
-);
+log("CARISTA BLE Ready");
 
-$("settingsFile").addEventListener(
-  "change",()=>setTimeout(renderLibraryV10,500)
-);
-
-/* =========================================
-   Ver.0.10 起動
-========================================= */
-
-document.title = "CARISTA OBD2 Monitor Ver.0.10";
-
-document.querySelector("h1 + small").textContent =
-  "Ver.0.10 / BLE / PID Library / Read Only";
-
-loadSupportV10();
-
-renderLibraryV10();
-
-setInterval(updateLiveV10,300);
-
-log("CARISTA OBD2 Monitor Ver.0.10");
-
-log("PID Library: "+PID_LIBRARY.length+" items");
-
-log("Vehicle PID Discovery Ready");
+setInterval(render,1000);
 
 </script>
+
 </body>
 </html>
